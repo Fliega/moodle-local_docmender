@@ -260,3 +260,58 @@
 .dcm-number {
     text-align: end;
 }
+
+.dcm-player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.dcm-player > div {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.dcm-player .form-select {
+    max-width: 100%;
+}
+
+.dcm-player[hidden] {
+    display: none;
+}
+
+.dcm-lines {
+    max-width: 50rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dcm-line {
+    padding: 0.35rem 0.75rem;
+    border-inline-start: 4px solid transparent;
+    overflow-wrap: anywhere;
+}
+
+.dcm-line-slide,
+.dcm-line-heading {
+    margin-top: 0.75rem;
+    font-weight: bold;
+}
+
+.dcm-line-problem {
+    border-inline-start-color: var(--bs-danger, #ca3120);
+}
+
+.dcm-line-now {
+    background-color: var(--bs-secondary-bg, #e9ecef);
+}
+
+.dcm-say {
+    margin-inline-end: 0.5rem;
+    color: var(--bs-secondary-color, #6a737b);
+    font-weight: normal;
+    font-style: italic;
+}

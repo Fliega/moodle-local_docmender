@@ -23,7 +23,7 @@ namespace local_docmender\local\document;
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class word_document extends ooxml_document {
+class word_document extends ooxml_document implements readable {
     /** @var int Words from which a text needs headings. */
     private const LONGTEXT = 600;
 
@@ -80,6 +80,53 @@ class word_document extends ooxml_document {
         $report->set_fact('pictures', $pictures);
         $report->set_fact('tables', $xpath->query(self::TABLES)->length);
         return $report;
+    }
+
+    #[\Override]
+    public function read(reading $reading): void {
+        $xpath = $this->query($this->main());
+        $blocks = '/w:document/w:body/descendant::*[self::w:p or self::w:tbl]'
+            . '[not(ancestor::w:tbl or ancestor::w:p or ancestor::mc:Fallback)]';
+        foreach ($xpath->query($blocks) as $block) {
+            if ($block->localName === 'tbl') {
+                $rows = [];
+                foreach ($xpath->query('w:tr', $block) as $row) {
+                    $cells = [];
+                    foreach ($xpath->query('w:tc', $row) as $cell) {
+                        $cells[] = self::words($xpath, './/w:t', $cell, ' ');
+                    }
+                    $rows[] = $cells;
+                }
+                $more = $reading->add_table($rows, self::has_header($xpath, $block));
+            } else {
+                $level = $this->level_of($xpath, $block);
+                $words = self::words($xpath, './/w:t[not(ancestor::mc:Fallback)]', $block);
+                $more = $reading->add($level > 0 ? reading::HEADING : reading::TEXT, $words, $level);
+            }
+            foreach ($xpath->query('.' . self::DRAWINGS, $block) as $properties) {
+                if ($more && !self::is_decorative($xpath, $properties)) {
+                    $more = $reading->add(reading::PICTURE, $properties->getAttribute('descr'));
+                }
+            }
+            foreach ($xpath->query('.' . self::OLDPICTURES, $block) as $shape) {
+                $more = $more && $reading->add(reading::PICTURE, $shape->getAttribute('alt'));
+            }
+            if (!$more) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * Whether the first row of a table is marked as its header.
+     *
+     * @param \DOMXPath $xpath XPath of the part.
+     * @param \DOMElement $table The table.
+     * @return bool
+     */
+    private static function has_header(\DOMXPath $xpath, \DOMElement $table): bool {
+        $mark = self::first($xpath, 'w:tr[1]/w:trPr/w:tblHeader', $table);
+        return $mark && !in_array($mark->getAttributeNS(self::NS['w'], 'val'), ['0', 'false', 'off'], true);
     }
 
     #[\Override]
@@ -370,8 +417,7 @@ class word_document extends ooxml_document {
      */
     private function check_tables(report $report, \DOMXPath $xpath, string $part): void {
         foreach ($xpath->query(self::TABLES) as $index => $table) {
-            $mark = self::first($xpath, 'w:tr[1]/w:trPr/w:tblHeader', $table);
-            if (!$mark || in_array($mark->getAttributeNS(self::NS['w'], 'val'), ['0', 'false', 'off'], true)) {
+            if (!self::has_header($xpath, $table)) {
                 $context = wording::excerpt(self::words($xpath, 'w:tr[1]//w:t', $table, ' '));
                 $report->add(new finding('tablenoheader', finding::HURDLE, repair::TABLEHEADER, $part . '#' . $index, $context));
             }

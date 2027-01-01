@@ -22,6 +22,8 @@ use core\output\templatable;
 use local_docmender\local\document\finding;
 use local_docmender\local\document\language;
 use local_docmender\local\document\repair;
+use local_docmender\local\place;
+use local_docmender\local\relatives;
 use local_docmender\local\thumbnail;
 use local_docmender\local\workbench;
 
@@ -74,6 +76,9 @@ class findings implements renderable, templatable {
         }
         return [
             'filename' => $this->workbench->file->get_filename(),
+            'listen' => $this->workbench->is_readable() ? $this->address('listen') : '',
+            'sources' => $this->sources(),
+            'newer' => $this->newer(),
             'facts' => self::export_facts($report->facts()),
             'action' => (new \moodle_url('/local/docmender/file.php'))->out(false),
             'again' => (new \moodle_url('/local/docmender/file.php', ['id' => $this->courseid]))->out(false),
@@ -198,6 +203,61 @@ class findings implements renderable, templatable {
             $parts[] = get_string('copies', 'local_docmender', count($findings));
         }
         return implode(', ', $parts);
+    }
+
+    /**
+     * Address of another page for the same file.
+     *
+     * @param string $page Name of the page.
+     * @return string
+     */
+    private function address(string $page): string {
+        $parameters = array_filter(['id' => $this->courseid, 'item' => $this->itemid, 'file' => $this->fileid]);
+        return (new \moodle_url('/local/docmender/' . $page . '.php', $parameters))->out(false);
+    }
+
+    /**
+     * Documents from which a PDF without tags was probably made. A new export from there is better than any repair.
+     *
+     * @return array[]
+     */
+    private function sources(): array {
+        if (!array_intersect_key($this->workbench->report->counts(), ['untagged' => 1, 'scan' => 1])) {
+            return [];
+        }
+        $sources = [];
+        foreach ((new relatives($this->workbench->file, $this->courseid))->sources() as $source) {
+            $sources[] = self::link($source->place) + ['sure' => $source->sure, 'elsewhere' => $source->elsewhere];
+        }
+        return $sources;
+    }
+
+    /**
+     * Newer versions of a file of the course.
+     *
+     * @return array[]
+     */
+    private function newer(): array {
+        $places = $this->fileid ? (new relatives($this->workbench->file, $this->courseid))->newer() : [];
+        return array_map(self::link(...), $places);
+    }
+
+    /**
+     * Link to the check of another file.
+     *
+     * @param place $place Where it is.
+     * @return string[]
+     */
+    private static function link(place $place): array {
+        $parameters = ['id' => $place->course->id, 'file' => $place->file->get_id()];
+        $options = ['context' => \context_course::instance($place->course->id), 'escape' => false];
+        return [
+            'name' => $place->file->get_filename(),
+            'url' => (new \moodle_url('/local/docmender/file.php', $parameters))->out(false),
+            'place' => $place->name(),
+            'course' => format_string($place->course->fullname, true, $options),
+            'date' => userdate($place->file->get_timemodified(), get_string('strftimedate', 'langconfig')),
+        ];
     }
 
     /**

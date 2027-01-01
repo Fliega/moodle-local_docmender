@@ -20,6 +20,8 @@ use local_docmender\local\document\document;
 use local_docmender\local\document\factory;
 use local_docmender\local\document\finding;
 use local_docmender\local\document\language;
+use local_docmender\local\document\readable;
+use local_docmender\local\document\reading;
 use local_docmender\local\document\receipt;
 use local_docmender\local\document\repair;
 use local_docmender\local\document\report;
@@ -95,6 +97,29 @@ class workbench {
             $questions[$first[$key]][] = $finding;
         }
         return $questions;
+    }
+
+    /**
+     * Whether the file can be read aloud.
+     *
+     * @return bool
+     */
+    public function is_readable(): bool {
+        return $this->document instanceof readable && $this->report->format !== 'sheet';
+    }
+
+    /**
+     * What a screen reader says for the file.
+     *
+     * @return reading
+     * @throws unreadable_exception
+     */
+    public function read(): reading {
+        $reading = new reading();
+        if ($this->document instanceof readable) {
+            $this->document->read($reading);
+        }
+        return $reading;
     }
 
     /**

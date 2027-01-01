@@ -23,7 +23,7 @@ namespace local_docmender\local\document;
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class slides_document extends ooxml_document {
+class slides_document extends ooxml_document implements readable {
     /** @var string Pictures, charts and diagrams that are not part of a described group. */
     private const DRAWINGS = '/descendant::p:pic/p:nvPicPr/p:cNvPr'
         . ' | /descendant::p:graphicFrame[.//c:chart or .//dgm:relIds]/p:nvGraphicFramePr/p:cNvPr';
@@ -71,6 +71,59 @@ class slides_document extends ooxml_document {
             $report->set_fact($name, $value);
         }
         return $report;
+    }
+
+    #[\Override]
+    public function read(reading $reading): void {
+        $shapes = '/p:sld/p:cSld/p:spTree/descendant::*[self::p:sp or self::p:pic or self::p:graphicFrame]'
+            . '[not(ancestor::mc:Fallback)]'
+            . '[not(p:nvSpPr/p:nvPr/p:ph[@type="title" or @type="ctrTitle" or @type="dt" or @type="ftr" or @type="sldNum"])]';
+        foreach ($this->slides() as $index => $part) {
+            $xpath = $this->query($part);
+            $title = self::words($xpath, self::TITLES . '/descendant::a:t', null, ' ');
+            if (!$reading->add(reading::SLIDE, $title, $index + 1)) {
+                return;
+            }
+            foreach ($xpath->query($shapes) as $shape) {
+                if (!self::read_shape($reading, $xpath, $shape)) {
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * Reads a text, a picture or a table of a slide.
+     *
+     * @param reading $reading The list of lines.
+     * @param \DOMXPath $xpath XPath of the slide.
+     * @param \DOMElement $shape The shape.
+     * @return bool Whether more lines are wanted.
+     */
+    private static function read_shape(reading $reading, \DOMXPath $xpath, \DOMElement $shape): bool {
+        $more = true;
+        $table = self::first($xpath, './/a:tbl', $shape);
+        if ($table) {
+            $rows = [];
+            foreach ($xpath->query('a:tr', $table) as $row) {
+                $cells = [];
+                foreach ($xpath->query('a:tc', $row) as $cell) {
+                    $cells[] = self::words($xpath, './/a:t', $cell, ' ');
+                }
+                $rows[] = $cells;
+            }
+            $mark = self::first($xpath, 'a:tblPr', $table)?->getAttribute('firstRow') ?? '';
+            return $reading->add_table($rows, in_array($mark, ['1', 'true'], true));
+        }
+        if ($shape->localName !== 'sp') {
+            $properties = self::first($xpath, '*/p:cNvPr', $shape);
+            $issilent = !$properties || self::is_decorative($xpath, $properties) || self::in_described_group($xpath, $properties);
+            return $issilent || $reading->add(reading::PICTURE, $properties->getAttribute('descr'));
+        }
+        foreach ($xpath->query('p:txBody/a:p', $shape) as $paragraph) {
+            $more = $more && $reading->add(reading::TEXT, self::words($xpath, './/a:t', $paragraph));
+        }
+        return $more;
     }
 
     #[\Override]

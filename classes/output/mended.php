@@ -71,6 +71,10 @@ class mended implements renderable, templatable {
         return [
             'filename' => $file->get_filename(),
             'download' => $download->out(false),
+            'listen' => $this->after->is_readable() ? (new \moodle_url('/local/docmender/listen.php', [
+                'id' => $this->courseid,
+                'item' => $file->get_itemid(),
+            ]))->out(false) : '',
             'size' => display_size($file->get_filesize()),
             'before' => $this->before->report->total(),
             'after' => $this->after->report->total(),

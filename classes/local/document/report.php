@@ -42,6 +42,9 @@ class report {
     /** @var string Title noted in the file. */
     public string $title = '';
 
+    /** @var string Language noted in the file. */
+    public string $language = '';
+
     /** @var array Figures about the file, for example the number of pictures. */
     private array $facts = [];
 

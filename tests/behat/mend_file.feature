@@ -147,6 +147,25 @@ Feature: Mend a file
     When I press "Save and return to course"
     Then I should see "Some learners cannot use this file as it is: practical.docx."
 
+  Scenario: A teacher hears what a screen reader says for a file
+    Given the following "activities" exist:
+      | activity | course | name      | defaultfilename                                | uploaded |
+      | resource | RD     | Lab rules | local/docmender/tests/fixtures/practical.docx  | 1        |
+    And I log in as "teacher1"
+    And I am on "R & D" course homepage
+    And I navigate to "Docmender" in current page administration
+    And I press "Check now"
+    And I click on "practical.docx" "link" in the ".dcm-files" "css_element"
+    When I follow "Listen like a screen reader"
+    Then I should see "Heading level 1:" in the ".dcm-lines" "css_element"
+    And I should see "Praktikum Zellbiologie" in the ".dcm-lines" "css_element"
+    And I should see "Picture, no description" in the ".dcm-line-problem" "css_element"
+    And I set the field "Voice" to "The language of the text: German"
+    And "Read aloud" "button" should be visible
+    And the page should meet accessibility standards
+    And I follow "Back to the findings"
+    And I should see "Picture without description"
+
   Scenario: A student does not see the page
     Given I log in as "student1"
     When I am on "R & D" course homepage

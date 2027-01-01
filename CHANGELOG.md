@@ -29,6 +29,11 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
   and the courses that need help first, with a download as Excel, CSV and other formats. It holds no figures about people.
 - Monthly reminder for teachers, off until an administrator switches it on.
 - Settings for the goal, the note after an upload, the reminder, the time originals are kept and the time for checks.
+- "Listen like a screen reader": reads a document aloud in its order, with headings, tables, slides and pictures, in the voice of the
+  language noted in the file. Lines where something is missing are marked. Works before and after mending.
+- For a PDF without tags: the Word, PowerPoint or OpenDocument files it was probably made from, in all courses in which the teacher
+  may change files, with the steps for a new export.
+- A note when a newer file with nearly the same name is in the course.
 - Documents in about 50 languages are recognised, among them Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Hindi, Thai, Greek,
   Russian and most languages of Europe. The language is noted where office programs look for it in each kind of writing, and
   simplified and traditional Chinese are told apart.

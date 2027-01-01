@@ -61,7 +61,8 @@
 <div class="dcm-check">
     <h3 class="dcm-filename"><bdi>{{filename}}</bdi></h3>
     <p class="dcm-result" role="status">{{#str}}beforeafter, local_docmender, {"before": {{before}}, "after": {{after}}}{{/str}}</p>
-    <p><a class="btn btn-secondary" href="{{download}}">{{#str}}downloadcopy, local_docmender, {{size}}{{/str}}</a></p>
+    <p><a class="btn btn-secondary" href="{{download}}">{{#str}}downloadcopy, local_docmender, {{size}}{{/str}}</a>
+        {{#listen}}<a class="btn btn-secondary" href="{{listen}}">{{#str}}listencopy, local_docmender{{/str}}</a>{{/listen}}</p>
     <h4>{{#str}}changes, local_docmender{{/str}}</h4>
     {{> local_docmender/changes }}
     <h4>{{#str}}receipt, local_docmender{{/str}}</h4>
