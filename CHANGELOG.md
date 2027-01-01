@@ -25,6 +25,12 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
   barriers inside. Files of Pages, Numbers and Keynote get the advice which format to export.
 - A film counts as captioned when a caption file with the same name lies beside it.
 - A file that does not contain what its name says, such as a saved error page called "script.docx", is reported.
+- Documents in about 50 languages are recognised, among them Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Hindi, Thai, Greek,
+  Russian and most languages of Europe. The language is noted where office programs look for it in each kind of writing, and
+  simplified and traditional Chinese are told apart.
+- Old text files, captions and web pages with Cyrillic, Greek, Hebrew, Arabic, Thai, Chinese, Japanese or Korean letters are
+  read correctly and can be converted to UTF-8. When the format is not clear, nothing is converted.
+- Web pages in Arabic or Hebrew that do not say that they run from right to left are reported.
 - Long OpenDocument texts are checked ten times faster.
 - Descriptions of pictures are remembered for the other files of a course.
 

@@ -46,6 +46,9 @@ class word_document extends ooxml_document {
     /** @var string[] Elements that have to come after the outline level in the properties of a paragraph. */
     private const AFTEROUTLINE = ['divId', 'cnfStyle', 'rPr', 'sectPr', 'pPrChange'];
 
+    /** @var string[] Attribute with the language, by kind of writing. */
+    private const SLOTS = ['latin' => 'val', 'asian' => 'eastAsia', 'complex' => 'bidi'];
+
     /** @var string[] Elements that have to come after the language in the properties of a run. */
     private const AFTERLANG = ['eastAsianLayout', 'specVanish', 'oMath', 'rPrChange'];
 
@@ -64,7 +67,7 @@ class word_document extends ooxml_document {
         foreach ($xpath->query(self::PARAGRAPHS) as $paragraph) {
             $text .= self::words($xpath, './/w:t', $paragraph) . "\n";
         }
-        self::check_language($report, $this->noted_language($xpath), $text);
+        self::check_language($report, $this->noted_language($xpath, language::detect($text)), $text);
         $firstheading = $this->check_headings($report, $xpath, $main, $text);
         self::check_title($report, $this->title(), $firstheading);
         foreach ($this->text_parts() as $part) {
@@ -72,7 +75,7 @@ class word_document extends ooxml_document {
         }
         $this->check_tables($report, $xpath, $main);
         $this->check_links($report, $xpath, $main);
-        $report->set_fact('words', self::count_words($text));
+        $report->set_fact('words', wording::count_words($text));
         $pictures = $xpath->query(self::DRAWINGS)->length + $xpath->query(self::OLDPICTURES)->length;
         $report->set_fact('pictures', $pictures);
         $report->set_fact('tables', $xpath->query(self::TABLES)->length);
@@ -90,16 +93,6 @@ class word_document extends ooxml_document {
             repair::LINKTEXT => $this->set_link_text($repair->locator, $repair->value),
             default => false,
         };
-    }
-
-    /**
-     * Number of words of a text.
-     *
-     * @param string $text The text.
-     * @return int
-     */
-    private static function count_words(string $text): int {
-        return (int) preg_match_all('/[\p{L}\p{N}]+/u', $text);
     }
 
     /**
@@ -123,14 +116,16 @@ class word_document extends ooxml_document {
      * The language most of the text is marked with.
      *
      * @param \DOMXPath $xpath XPath of the document.
+     * @param string $heard Language of the words. Word looks it up in one of three places, depending on the writing.
      * @return string
      * @throws unreadable_exception
      */
-    private function noted_language(\DOMXPath $xpath): string {
-        $default = $this->default_language();
+    private function noted_language(\DOMXPath $xpath, string $heard): string {
+        $name = self::SLOTS[language::kind($heard)];
+        $default = $this->default_language($name);
         $letters = [];
         foreach ($xpath->query('/descendant::w:r[w:t][not(ancestor::mc:Fallback)]') as $run) {
-            $lang = self::first($xpath, 'w:rPr/w:lang[@w:val]', $run)?->getAttributeNS(self::NS['w'], 'val') ?: $default;
+            $lang = self::first($xpath, "w:rPr/w:lang[@w:$name]", $run)?->getAttributeNS(self::NS['w'], $name) ?: $default;
             $letters[$lang] = ($letters[$lang] ?? 0) + strlen(self::words($xpath, 'w:t', $run));
         }
         arsort($letters);
@@ -140,16 +135,17 @@ class word_document extends ooxml_document {
     /**
      * The language in the default settings of the styles.
      *
+     * @param string $name Attribute for the kind of writing.
      * @return string
      * @throws unreadable_exception
      */
-    private function default_language(): string {
+    private function default_language(string $name): string {
         $styles = $this->related($this->main(), '/styles');
         if ($styles === '') {
             return '';
         }
         $lang = self::first($this->query($styles), '/w:styles/w:docDefaults/w:rPrDefault/w:rPr/w:lang');
-        return $lang ? $lang->getAttributeNS(self::NS['w'], 'val') : '';
+        return $lang ? $lang->getAttributeNS(self::NS['w'], $name) : '';
     }
 
     /**
@@ -253,7 +249,7 @@ class word_document extends ooxml_document {
                 ));
             }
         }
-        if ($number === 0 && self::count_words($text) > self::LONGTEXT) {
+        if ($number === 0 && wording::count_words($text) > self::LONGTEXT) {
             $report->add(new finding('noheadings', finding::BARRIER));
         }
         $report->set_fact('headings', $number);
@@ -282,7 +278,8 @@ class word_document extends ooxml_document {
      */
     private function looks_like_heading(\DOMXPath $xpath, \DOMElement $paragraph, string $words): bool {
         $body = $paragraph->parentNode->localName === 'body';
-        if (!$body || mb_strlen($words) > 80 || !preg_match('/\p{L}{3}/u', $words) || preg_match('/[.,;:!]$/u', $words)) {
+        $isline = wording::width($words) <= 80 && wording::has_word($words) && !preg_match('/[.,;:!。，；：！،؛۔।]$/u', $words);
+        if (!$body || !$isline) {
             return false;
         }
         if (!self::all_bold($xpath, $paragraph) || self::first($xpath, 'w:pPr/w:numPr', $paragraph)) {
@@ -292,7 +289,7 @@ class word_document extends ooxml_document {
             $text = $next instanceof \DOMElement && $next->localName === 'p' ? trim(self::words($xpath, './/w:t', $next)) : '';
             if ($text !== '') {
                 // Two bold lines in a row are rather an address or a cover page.
-                return !self::all_bold($xpath, $next) && mb_strlen($text) > 40;
+                return !self::all_bold($xpath, $next) && wording::width($text) > 40;
             }
             if ($next instanceof \DOMElement && $next->localName === 'tbl') {
                 return false;
@@ -309,7 +306,9 @@ class word_document extends ooxml_document {
      * @return bool
      */
     private static function all_bold(\DOMXPath $xpath, \DOMElement $paragraph): bool {
-        $plain = 'w:r[w:t[normalize-space()]][not(w:rPr/w:b[not(@w:val) or @w:val="1" or @w:val="true" or @w:val="on"])]';
+        // Arabic and Hebrew runs have a switch of their own for bold.
+        $isbold = '[not(@w:val) or @w:val="1" or @w:val="true" or @w:val="on"]';
+        $plain = "w:r[w:t[normalize-space()]][not(w:rPr/w:b$isbold) and not(w:rPr[w:rtl]/w:bCs$isbold)]";
         return $xpath->query('w:r/w:t[normalize-space()]', $paragraph)->length > 0
             && $xpath->query($plain, $paragraph)->length === 0;
     }
@@ -408,21 +407,22 @@ class word_document extends ooxml_document {
         if ($tag === '' || $styles === '') {
             return false;
         }
-        $old = $this->default_language();
+        $name = self::SLOTS[language::kind($tag)];
+        $old = $this->default_language($name);
         $this->set_default_language($styles, $tag);
         $part = $this->main();
         $xpath = $this->query($part);
         foreach ($xpath->query(self::PARAGRAPHS) as $paragraph) {
             $heard = language::detect(self::words($xpath, './/w:t', $paragraph), 3);
-            $foreign = $heard !== '' && $heard !== language::base($tag);
+            $foreign = $heard !== '' && !language::fits($tag, $heard);
             foreach ($xpath->query('w:r[w:t] | w:hyperlink/w:r[w:t]', $paragraph) as $run) {
-                $lang = self::first($xpath, 'w:rPr/w:lang[@w:val]', $run);
-                if ($foreign && !$lang && language::base($old) === $heard) {
+                $lang = self::first($xpath, "w:rPr/w:lang[@w:$name]", $run);
+                if ($foreign && !$lang && $old !== '' && language::fits($old, $heard)) {
                     // This text was right by the old default and has to say so itself from now on.
                     $this->mark_run($xpath, $run, $old);
                 } else if (!$foreign && $lang) {
-                    if (language::base($lang->getAttributeNS(self::NS['w'], 'val')) !== language::base($tag)) {
-                        $lang->setAttributeNS(self::NS['w'], 'w:val', $tag);
+                    if (language::base($lang->getAttributeNS(self::NS['w'], $name)) !== language::base($tag)) {
+                        $lang->setAttributeNS(self::NS['w'], 'w:' . $name, $tag);
                         $this->package->touch($part);
                     }
                 }
@@ -450,7 +450,7 @@ class word_document extends ooxml_document {
             $lang = $dom->createElementNS(self::NS['w'], 'w:lang');
             self::insert($properties, $lang, self::AFTERLANG);
         }
-        $lang->setAttributeNS(self::NS['w'], 'w:val', $tag);
+        $lang->setAttributeNS(self::NS['w'], 'w:' . self::SLOTS[language::kind($tag)], $tag);
         $this->package->touch($this->main());
     }
 
@@ -474,7 +474,7 @@ class word_document extends ooxml_document {
             $lang = $dom->createElementNS(self::NS['w'], 'w:lang');
             self::insert($node, $lang, self::AFTERLANG);
         }
-        $lang->setAttributeNS(self::NS['w'], 'w:val', $tag);
+        $lang->setAttributeNS(self::NS['w'], 'w:' . self::SLOTS[language::kind($tag)], $tag);
         $this->package->touch($part);
     }
 

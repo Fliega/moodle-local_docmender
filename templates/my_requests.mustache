@@ -46,11 +46,11 @@
         <ul class="dcm-items">
             {{#rows}}
                 <li class="dcm-request">
-                    <strong class="dcm-filename">{{filename}}</strong>
+                    <strong class="dcm-filename"><bdi>{{filename}}</bdi></strong>
                     <span class="dcm-small">{{date}}. {{reason}}.</span>
-                    {{#message}}<p class="dcm-words">{{message}}</p>{{/message}}
+                    {{#message}}<p class="dcm-words" dir="auto">{{message}}</p>{{/message}}
                     <p>{{state}}</p>
-                    {{#answer}}<blockquote class="dcm-words">{{answer}}</blockquote>{{/answer}}
+                    {{#answer}}<blockquote class="dcm-words" dir="auto">{{answer}}</blockquote>{{/answer}}
                     {{#open}}
                         <form method="post" action="{{action}}">
                             <input type="hidden" name="sesskey" value="{{sesskey}}">

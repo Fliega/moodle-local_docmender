@@ -50,7 +50,7 @@
     {{#hasfiles}}<p>{{#str}}requestsintro, local_docmender{{/str}}</p>{{/hasfiles}}
     {{#files}}
         <section class="dcm-group dcm-hurdle" aria-labelledby="dcm-f{{hash}}">
-            <h3 id="dcm-f{{hash}}" class="dcm-filename">{{filename}}</h3>
+            <h3 id="dcm-f{{hash}}" class="dcm-filename"><bdi>{{filename}}</bdi></h3>
             <p class="dcm-small">{{#place}}{{place}}. {{/place}}{{#str}}askednumber, local_docmender, {{number}}{{/str}}</p>
             <ul class="dcm-items">
                 {{#requests}}

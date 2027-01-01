@@ -134,7 +134,7 @@ class slides_document extends ooxml_document {
             $text = trim(self::words($xpath, 'p:txBody/a:p[a:r][1]//a:t', $shape));
             $place = self::first($xpath, 'p:spPr/a:xfrm/a:off', $shape);
             $y = $place ? (int) $place->getAttribute('y') : PHP_INT_MAX - 1;
-            if ($y < $top && mb_strlen($text) >= 3 && mb_strlen($text) <= 120 && preg_match('/\p{L}{2}/u', $text)) {
+            if ($y < $top && wording::width($text) <= 120 && preg_match('/\p{L}{2}/u', $text)) {
                 $best = $text;
                 $top = $y;
             }

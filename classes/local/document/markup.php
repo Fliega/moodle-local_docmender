@@ -80,18 +80,27 @@ class markup {
     }
 
     /**
-     * Encoding of the page: what it says itself, if that is known here, else UTF-8 when it fits.
+     * Encoding of the page: what it says itself, if that fits, else what its letters look like.
      *
      * @param string $html The page.
      * @return string
+     * @throws unreadable_exception
      */
     private static function find_encoding(string $html): string {
+        if (str_contains($html, "\x1B$") || str_contains($html, "\x1B(")) {
+            // Japanese mail format: its letters look like tags.
+            throw new unreadable_exception('unsupported', 'page in ISO-2022');
+        }
         if (mb_check_encoding($html, 'UTF-8')) {
             return 'UTF-8';
         }
         preg_match('/charset\s*=\s*["\']?([\w:-]+)/i', substr($html, 0, 4096), $match);
-        $known = array_change_key_case(array_combine(mb_list_encodings(), mb_list_encodings()));
-        return $known[strtolower($match[1] ?? '')] ?? 'Windows-1252';
+        $noted = strtoupper($match[1] ?? '');
+        // Browsers read both as the larger sets of Windows.
+        $noted = ['ISO-8859-1' => 'WINDOWS-1252', 'GB2312' => 'GB18030', 'GBK' => 'GB18030', 'SHIFT_JIS' => 'CP932',
+            'EUC-KR' => 'CP949'][$noted] ?? $noted;
+        $isfit = !in_array($noted, ['', 'UTF-8'], true) && encoding::convert($html, $noted) !== null;
+        return $isfit ? $noted : encoding::guess($html) ?? 'WINDOWS-1252';
     }
 
     /**
@@ -250,6 +259,15 @@ class markup {
     }
 
     /**
+     * Whether the page says somewhere that its text runs from right to left.
+     *
+     * @return bool
+     */
+    public function has_direction(): bool {
+        return (bool) preg_match('/\bdir\s*=\s*["\']?(rtl|auto)|direction\s*:\s*rtl/i', $this->html);
+    }
+
+    /**
      * Text of the whole page without titles, which are not shown on the page itself.
      *
      * @return string
@@ -293,7 +311,7 @@ class markup {
      * @return string
      */
     private function decode(string $raw): string {
-        $text = $this->encoding === 'UTF-8' ? $raw : mb_convert_encoding($raw, 'UTF-8', $this->encoding);
+        $text = encoding::convert($raw, $this->encoding) ?? $raw;
         return html_entity_decode(mb_scrub($text, 'UTF-8'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 

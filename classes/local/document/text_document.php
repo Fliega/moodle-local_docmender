@@ -30,58 +30,11 @@ class text_document extends plain_document {
     /** @var int Words from which a text needs headings. */
     private const LONG = 600;
 
-    /**
-     * The text in UTF-8.
-     *
-     * @param string $content Bytes of the file.
-     * @return string
-     */
-    private static function decode(string $content): string {
-        $from = self::encoding($content);
-        return $from === '' ? $content : mb_convert_encoding(self::without_mark($content, $from), 'UTF-8', $from);
-    }
-
-    /**
-     * Encoding of the text.
-     *
-     * @param string $content Bytes of the file.
-     * @return string Empty for UTF-8.
-     */
-    private static function encoding(string $content): string {
-        return match (true) {
-            str_starts_with($content, "\xFF\xFE") => 'UTF-16LE',
-            str_starts_with($content, "\xFE\xFF") => 'UTF-16BE',
-            mb_check_encoding($content, 'UTF-8') => '',
-            default => 'Windows-1252',
-        };
-    }
-
-    /**
-     * Removes the mark at the beginning of a text in UTF-16.
-     *
-     * @param string $content Bytes of the file.
-     * @param string $encoding The encoding.
-     * @return string
-     */
-    private static function without_mark(string $content, string $encoding): string {
-        return str_starts_with($encoding, 'UTF-16') ? substr($content, 2) : $content;
-    }
-
     #[\Override]
     public function inspect(): report {
         $text = self::decode($this->content);
         $report = new report('text');
-        if (self::encoding($this->content) !== '') {
-            // A line with special letters shows whether they would be read correctly.
-            preg_match('/^.*[^\x00-\x7F].*$/mu', $text, $line);
-            $report->add(new finding(
-                'badencoding',
-                finding::HURDLE,
-                repair::ENCODING,
-                '#0',
-                wording::excerpt($line[0] ?? $text)
-            ));
-        }
+        self::check_encoding($report, $this->content, $text);
         preg_match_all(self::PICTURE, $text, $pictures, PREG_SET_ORDER);
         foreach ($pictures as $index => $picture) {
             $missing = trim($picture[1]) === '';
@@ -95,7 +48,7 @@ class text_document extends plain_document {
                 ));
             }
         }
-        $words = (int) preg_match_all('/[\p{L}\p{N}]+/u', $text);
+        $words = wording::count_words($text);
         $headings = (int) preg_match_all('/^#{1,6}\s+\S|^(=|-){3,}\s*$/m', $text);
         // Only for Markdown: plain text has no way to mark a heading.
         if (($pictures || preg_match('/\]\(\S+\)|^\s*\x60{3}/m', $text)) && $headings === 0 && $words > self::LONG) {
@@ -111,13 +64,13 @@ class text_document extends plain_document {
         $convert = false;
         foreach ($repairs as $repair) {
             if ($repair->code === repair::ENCODING) {
-                $convert = self::encoding($this->content) !== '';
+                $convert = !in_array(encoding::guess($this->content), ['UTF-8', null], true);
             } else if ($repair->code === repair::PICTURE && $repair->value !== '') {
                 // Brackets would end the description.
                 $values[zip_document::locate($repair->locator)[1]] = strtr($repair->value, ['[' => '(', ']' => ')']);
             }
         }
-        if ($values && !$convert && self::encoding($this->content) !== '') {
+        if ($values && !$convert && encoding::guess($this->content) !== 'UTF-8') {
             throw new unreadable_exception('proof', 'encoding has to be mended first');
         }
         $text = $convert ? self::decode($this->content) : $this->content;

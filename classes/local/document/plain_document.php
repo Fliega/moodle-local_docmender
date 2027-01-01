@@ -58,6 +58,36 @@ abstract class plain_document implements document {
      */
     abstract protected function essence(string $content): string;
 
+    /**
+     * The text in UTF-8.
+     *
+     * @param string $content Bytes of the file.
+     * @return string
+     */
+    protected static function decode(string $content): string {
+        return encoding::convert($content, encoding::guess($content) ?? '')
+            ?? mb_convert_encoding($content, 'UTF-8', 'Windows-1252');
+    }
+
+    /**
+     * Reports letters that are not stored as UTF-8.
+     *
+     * @param report $report The report.
+     * @param string $content Bytes of the file.
+     * @param string $text The text in UTF-8.
+     */
+    protected static function check_encoding(report $report, string $content, string $text): void {
+        $encoding = encoding::guess($content);
+        if ($encoding === null) {
+            $report->add(new finding('unknownencoding', finding::HURDLE));
+        } else if ($encoding !== 'UTF-8') {
+            // A line with special letters shows whether they would be read correctly.
+            preg_match('/^.*[^\x00-\x7F].*$/mu', $text, $line);
+            $context = wording::excerpt($line[0] ?? $text);
+            $report->add(new finding('badencoding', finding::HURDLE, repair::ENCODING, '#0', $context));
+        }
+    }
+
     #[\Override]
     public function mend(array $repairs, string $target): receipt {
         [$new, $applied] = $this->change($repairs);

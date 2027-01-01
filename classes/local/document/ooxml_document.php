@@ -294,7 +294,7 @@ abstract class ooxml_document extends zip_document {
         $changed = false;
         foreach ($xpath->query('/descendant::a:p[a:r]') as $paragraph) {
             $heard = language::detect(self::words($xpath, 'a:r/a:t', $paragraph), 3);
-            if ($heard !== '' && $heard !== language::base($tag)) {
+            if ($heard !== '' && !language::fits($tag, $heard)) {
                 continue;
             }
             foreach ($xpath->query('a:r/a:rPr[@lang]', $paragraph) as $run) {

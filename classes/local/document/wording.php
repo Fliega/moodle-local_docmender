@@ -25,20 +25,65 @@ namespace local_docmender\local\document;
  */
 class wording {
     /** @var string Titles that programs fill in by themselves. */
-    private const TITLES = '/^(power ?point[ -]?(presentation|präsentation)|présentation powerpoint|presentaci[oó]n de powerpoint|'
+    private const TITLES = '/^(power ?point[ -]?(presentation|präsentation)|présentation powerpoint|'
+        . 'presentaci[oó]n de powerpoint|'
         . 'presentazione (standard di )?powerpoint|untitled( document)?|document ?\d*|dokument ?\d*|(microsoft )?word( -.*)?|'
         . 'title|titel|folie ?\d*|slide ?\d*|sans titre|unbenannt|presentation ?\d*|präsentation ?\d*|'
+        . 'diapositiva ?\d*|sin t[ií]tulo|senza titolo|sem t[ií]tulo|documento ?\d*|präsentasjon ?\d*|naamloos|bez tytułu|'
+        . 'عرض تقديمي( في powerpoint)?|مستند ?\d*|بدون عنوان|שקופית ?\d*|презентация( powerpoint)?|документ ?\d*|без названия|'
+        . 'powerpoint ?(演示文稿|簡報|プレゼンテーション|프레젠테이션)|演示文稿 ?\d*|'
+        . '文档 ?\d*|文件 ?\d*|無題|无标题|幻灯片 ?\d*|投影片 ?\d*|제목 없음|문서 ?\d*|'
         . '.*\.(docx?|pptx?|xlsx?|odt|odp|ods|indd|pdf|rtf))$/iu';
 
     /** @var string Descriptions that do not describe. */
     private const ALTS = '/^(.*\.(png|jpe?g|gif|bmp|tiff?|svg|wmf|emf|webp)|(image|picture|bild|grafik|graphic|photo|foto|img|'
-        . 'screenshot|bildschirmfoto|diagram|diagramm|chart|inhaltsplatzhalter|content placeholder|imagen|immagine)[ _-]?\d*|'
+        . 'screenshot|bildschirmfoto|diagram|diagramm|chart|inhaltsplatzhalter|content placeholder|imagen|immagine|'
+        . 'imagem|afbeelding|obraz|resim|рисунок|изображение|картинка|εικόνα|صورة|رسم|תמונה|图片|'
+        . '圖片|图像|圖像|图|圖|画像|図|写真|그림|이미지|사진)[ _-]?\d*|'
         . '(dsc|img|p|dscn|screenshot|bildschirmfoto)[ _-]?\d{2,}.*|https?:\/\/\S+|\W*)$/iu';
 
     /** @var string Texts of links that only make sense together with their surroundings. */
     private const LINKS = '/^(click( here)?|here|link|this|this link|more|read more|hier( klicken)?|klick(en sie)? hier|mehr|'
-        . 'weiterlesen|weitere informationen|ici|cliquez ici|en savoir plus|aqu[ií]|haga clic aqu[ií]|leer más|qui|clicca qui)[ '
-        . '.:!]*$/iu';
+        . 'weiterlesen|weitere informationen|ici|cliquez ici|en savoir plus|aqu[ií]|haga clic aqu[ií]|'
+        . 'leer más|qui|clicca qui|aqui|clique aqui|saiba mais|klik hier|lees meer|'
+        . 'tutaj|kliknij tutaj|więcej|buraya tıklayın|burada|здесь|тут|нажмите здесь|подробнее|εδώ|هنا|اضغط هنا|انقر هنا|المزيد|'
+        . 'اقرأ المزيد|اینجا|כאן|לחץ כאן|点击这里|點擊這裡|点击此处|這裡|这里|此处|更多|了解更多|こちら|ここ|ここをクリック|詳細|여기|여기를 클릭|더 보기)[ '
+        . '.:!。！]*$/iu';
+
+    /**
+     * Number of words. Chinese, Japanese and Thai have no blanks between them, so their signs are counted instead.
+     *
+     * @param string $text Any text.
+     * @return int
+     */
+    public static function count_words(string $text): int {
+        $signs = (int) preg_match_all('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', $text);
+        $letters = (int) preg_match_all('/[\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}]/u', $text);
+        if ($signs + $letters > 0) {
+            $text = preg_replace('/[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}]+/u', ' ', $text) ?? '';
+        }
+        return (int) preg_match_all('/[\p{L}\p{M}\p{N}]+/u', $text) + intdiv($signs, 2) + intdiv($letters, 5);
+    }
+
+    /**
+     * Length of a text, where a Chinese, Japanese or Korean sign counts as two letters.
+     *
+     * @param string $text Any text.
+     * @return int
+     */
+    public static function width(string $text): int {
+        return mb_strwidth($text);
+    }
+
+    /**
+     * Whether there is a word in a text, and not only numbers and signs.
+     *
+     * @param string $text Any text.
+     * @return bool
+     */
+    public static function has_word(string $text): bool {
+        return (bool) preg_match('/[\p{L}\p{M}]{3}|[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]{2}/u', $text);
+    }
 
     /**
      * Whether a title says nothing about the content.
@@ -48,7 +93,7 @@ class wording {
      */
     public static function empty_title(string $title): bool {
         $title = trim($title);
-        return mb_strlen($title) < 3 || (mb_strlen($title) < 300 && preg_match(self::TITLES, $title));
+        return self::width($title) < 3 || (mb_strlen($title) < 300 && preg_match(self::TITLES, $title));
     }
 
     /**

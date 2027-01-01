@@ -33,12 +33,8 @@ class captions_document extends plain_document {
     #[\Override]
     public function inspect(): report {
         $report = new report('captions');
-        $isutf = mb_check_encoding($this->content, 'UTF-8');
-        $text = $isutf ? $this->content : mb_convert_encoding($this->content, 'UTF-8', 'Windows-1252');
-        if (!$isutf) {
-            preg_match('/^.*[^\x00-\x7F].*$/mu', $text, $line);
-            $report->add(new finding('badencoding', finding::HURDLE, repair::ENCODING, '#0', wording::excerpt($line[0] ?? '')));
-        }
+        $text = self::decode($this->content);
+        self::check_encoding($report, $this->content, $text);
         if (!preg_match('/^(\xEF\xBB\xBF)?WEBVTT/', $this->content)) {
             $report->add(new finding('captionsformat', finding::HURDLE));
         }
@@ -57,7 +53,7 @@ class captions_document extends plain_document {
             [$from, $to] = [self::seconds($match[1]), self::seconds($match[2])];
             if ($to <= $from || $from < $last) {
                 $report->add(new finding('captionstime', finding::HURDLE, '', '', wording::excerpt($match[0] . ' ' . $words)));
-            } else if (mb_strlen($words) > self::FAST * max(0.5, $to - $from)) {
+            } else if (wording::width($words) > self::FAST * max(0.5, $to - $from)) {
                 $report->add(new finding('captionsfast', finding::HINT, '', '', wording::excerpt($match[0] . ' ' . $words)));
             }
             $last = $from;
@@ -86,14 +82,14 @@ class captions_document extends plain_document {
     #[\Override]
     protected function change(array $repairs): array {
         $wanted = array_filter($repairs, static fn(repair $repair): bool => $repair->code === repair::ENCODING);
-        if (!$wanted || mb_check_encoding($this->content, 'UTF-8')) {
+        if (!$wanted || in_array(encoding::guess($this->content), ['UTF-8', null], true)) {
             return [$this->content, 0];
         }
-        return [mb_convert_encoding($this->content, 'UTF-8', 'Windows-1252'), 1];
+        return [self::decode($this->content), 1];
     }
 
     #[\Override]
     protected function essence(string $content): string {
-        return mb_check_encoding($content, 'UTF-8') ? $content : mb_convert_encoding($content, 'UTF-8', 'Windows-1252');
+        return self::decode($content);
     }
 }
