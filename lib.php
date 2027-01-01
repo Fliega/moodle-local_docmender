@@ -40,6 +40,16 @@ function local_docmender_extend_navigation_course(navigation_node $navigation, s
             new pix_icon('i/edit', '')
         );
     }
+    if (has_capability('local/docmender:request', $context)) {
+        $navigation->add(
+            get_string('ask', 'local_docmender'),
+            new moodle_url('/local/docmender/ask.php', ['id' => $course->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'local_docmender_ask',
+            new pix_icon('i/report', '')
+        );
+    }
 }
 
 /**

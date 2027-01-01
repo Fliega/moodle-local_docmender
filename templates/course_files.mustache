@@ -20,7 +20,7 @@
     The files of a course with their barriers.
 
     Context variables required for this template:
-    * courseid, sesskey, action, upload, history - Values for forms and links.
+    * courseid, sesskey, action, upload, history, requests, requestnumber - Values for forms and links.
     * hasfiles, total, withbarriers, clean, waiting - Figures about the course.
     * hasfirst, first - Files to mend first.
     * filters, search - The filter.
@@ -39,6 +39,8 @@
         "unfinished": [{"url": "https://example.org/local/docmender/job.php?id=2&job=3", "name": "Plan", "state": "Waiting"}],
         "pictures": "https://example.org/local/docmender/pictures.php?id=2",
         "picturenumber": 4,
+        "requests": "https://example.org/local/docmender/requests.php?id=2",
+        "requestnumber": 2,
         "hasfiles": true,
         "total": 42,
         "withbarriers": 12,
@@ -51,7 +53,8 @@
             "url": "https://example.org/local/docmender/file.php?id=2&file=7",
             "place": "Before the first lab",
             "details": "Picture without description (4)",
-            "learners": "Learners: 118"
+            "learners": "Learners: 118",
+            "asked": 2
         }],
         "filters": [{"value": "all", "name": "All files", "selected": true}],
         "search": "",
@@ -66,7 +69,8 @@
             "levelname": "Barriers",
             "details": "Picture without description (4)",
             "mendable": true,
-            "learners": "Learners: 118"
+            "learners": "Learners: 118",
+            "asked": 0
         }],
         "paging": ""
     }
@@ -95,7 +99,7 @@
                 <ol>
                     {{#first}}
                         <li><a class="dcm-filename" href="{{url}}">{{filename}}</a>
-                            <span class="dcm-small">{{#place}}{{place}}. {{/place}}{{#learners}}{{learners}}. {{/learners}}{{details}}</span></li>
+                            <span class="dcm-small">{{#place}}{{place}}. {{/place}}{{#learners}}{{learners}}. {{/learners}}{{#asked}}{{#str}}askednumber, local_docmender, {{asked}}{{/str}} {{/asked}}{{details}}</span></li>
                     {{/first}}
                 </ol>
             </section>
@@ -104,6 +108,7 @@
     <p class="dcm-buttons">
         <a class="btn btn-secondary" href="{{upload}}">{{#str}}checkown, local_docmender{{/str}}</a>
         {{#picturenumber}}<a class="btn btn-secondary" href="{{pictures}}">{{#str}}picturesbutton, local_docmender, {{picturenumber}}{{/str}}</a>{{/picturenumber}}
+        {{#requestnumber}}<a class="btn btn-primary" href="{{requests}}">{{#str}}requestsbutton, local_docmender, {{requestnumber}}{{/str}}</a>{{/requestnumber}}
         <a class="btn btn-secondary" href="{{history}}">{{#str}}history, local_docmender{{/str}}</a>
     </p>
     {{#hasfiles}}
@@ -138,6 +143,7 @@
                             {{#place}}<span class="dcm-small">{{place}}</span>{{/place}}
                             {{#hidden}}<span class="dcm-small">{{#str}}hiddenplace, local_docmender{{/str}}</span>{{/hidden}}
                             {{#learners}}<span class="dcm-small">{{learners}}</span>{{/learners}}
+                            {{#asked}}<span class="dcm-small"><strong>{{#str}}askednumber, local_docmender, {{asked}}{{/str}}</strong></span>{{/asked}}
                         </div>
                         <div class="dcm-state"><strong>{{levelname}}</strong>
                             {{#details}}<span class="dcm-small">{{details}}</span>{{/details}}</div>

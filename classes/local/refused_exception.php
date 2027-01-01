@@ -27,7 +27,7 @@ class refused_exception extends \moodle_exception {
     /**
      * Constructor.
      *
-     * @param string $reason One of gone, changed, forbidden, expired, busy, same.
+     * @param string $reason One of gone, changed, forbidden, expired, busy, same, asked, toomany.
      */
     public function __construct(
         /** @var string Why. */

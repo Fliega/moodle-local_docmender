@@ -19,6 +19,9 @@ graphic, slide seven, graphic", in an English voice that reads German words.
 4. You get a mended copy and a list of every change. The file you started with stays as it is.
 5. If you like the result, you put it in the place of the old file. Links in the course stay the same.
 
+Learners can ask for a better version of a file they cannot use. They do not have to give their name or a reason. Such a file moves to
+the top of the list, and as soon as it is replaced, everybody who asked gets a message.
+
 **Keep your own copy of the original before you replace a file**, and open the mended one in its program. Docmender stores the
 original too, for one year, and brings it back with one click. If somebody has uploaded another version in the meantime, nothing is
 overwritten, in neither direction.
@@ -60,7 +63,7 @@ meets a law or a standard. Old formats (doc, ppt, xls, rtf) have to be saved in 
 Moodle 4.5 to 5.3. Put the folder into `local/docmender` (`public/local/docmender` from Moodle 5.1) and open the notifications page.
 Teachers with editing rights and managers can use it, through the capability `local/docmender:mend`. Nothing is sent to another
 server. New files are checked by a scheduled task, each content once, also when it is used in twelve courses. The results contain no
-personal data. Of a replaced file, the plugin stores the original and who replaced it.
+personal data. Of a replaced file, the plugin stores the original and who replaced it, and for a request of a learner who asked, for which file and why.
 
 [Test plan](docs/TEST_PLAN.md) | [Changes](CHANGELOG.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
 | [fliega.com](http://fliega.com)

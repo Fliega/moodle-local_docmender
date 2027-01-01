@@ -104,6 +104,20 @@ A pass ends with `OK` and no skipped tests. On Moodle 5.3, PHPUnit mentions anno
 - [ ] TP-91 A file of Pages: the page says which format to export.
 - [ ] TP-92 Save an error page as `script.docx` and upload it: the page says that the content does not fit the name.
 
+### Requests of learners
+
+- [ ] TP-100 As a learner, open a file, follow "Trouble reading this?" below it and send a request without a name. It says "Waiting".
+- [ ] TP-101 As the teacher: one message, no name in it, none in the list, none in the log of the course. The file is on top of the list.
+- [ ] TP-102 Three more learners ask for the same file: no further message, the number in the list grows.
+- [ ] TP-103 Mend and replace the file: the request is closed and each learner gets a message. Bring the original back: it is open again.
+- [ ] TP-104 Upload another file in the settings of the activity instead. After the next run of the check task the request is closed too.
+- [ ] TP-105 Write an answer with `<b>` and "p<0.05": the learner sees exactly these letters, on the page and in the message.
+- [ ] TP-106 Separate groups, a teacher without "Access all groups": the name of a learner from another group is not shown.
+- [ ] TP-107 Hide the activity: a learner cannot choose its files any more, also not by changing the number in the form.
+- [ ] TP-108 Ask for ten files, then for another one: the page says that an answer has to come first.
+- [ ] TP-109 A guest and a teacher do not find the page in the menu. Its address is refused.
+- [ ] TP-110 Upload a file with barriers to a folder: the note names it. Save the folder again without changes: no second note.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.

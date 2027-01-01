@@ -16,6 +16,8 @@
 
 namespace local_docmender;
 
+use local_docmender\local\upload_note;
+
 /**
  * Keeps the data of the plugin in step with the courses.
  *
@@ -25,7 +27,8 @@ namespace local_docmender;
  */
 class observer {
     /** @var string[] Tables with the number of a course. */
-    private const TABLES = ['local_docmender_text', 'local_docmender_change', 'local_docmender_job'];
+    private const TABLES = ['local_docmender_text', 'local_docmender_change', 'local_docmender_job',
+        'local_docmender_request'];
 
     /**
      * Deletes what belongs to a deleted course. Moodle deletes its files.
@@ -38,6 +41,39 @@ class observer {
         $DB->delete_records_select('local_docmender_item', $jobs, [$event->objectid]);
         foreach (self::TABLES as $table) {
             $DB->delete_records($table, ['courseid' => $event->objectid]);
+        }
+    }
+
+    /**
+     * Deletes the requests of the learners who leave a course for the next year.
+     *
+     * @param \core\event\course_reset_ended $event The event.
+     */
+    public static function course_reset(\core\event\course_reset_ended $event): void {
+        global $DB;
+        if (!empty($event->other['reset_options']['unenrol_users'])) {
+            $DB->delete_records('local_docmender_request', ['courseid' => $event->courseid]);
+        }
+    }
+
+    /**
+     * Shows a note when somebody has just uploaded a file with barriers.
+     *
+     * @param \core\event\base $event The event of an activity.
+     */
+    public static function files_saved(\core\event\base $event): void {
+        $off = get_config('local_docmender', 'uploadnote') === '0';
+        if ($off || CLI_SCRIPT || AJAX_SCRIPT || WS_SERVER || !$event->get_context() instanceof \context_module) {
+            return;
+        }
+        try {
+            $text = upload_note::text($event->get_context());
+            if ($text !== '') {
+                \core\notification::info($text);
+            }
+        } catch (\Throwable $e) {
+            // The activity is saved already. A fault in here must not look like a fault of it.
+            debugging('The new file could not be checked: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
     }
 }

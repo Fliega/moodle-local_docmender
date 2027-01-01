@@ -27,6 +27,9 @@ class inventory {
     /** @var int Most files that are read for a course. */
     public const MAXFILES = 5000;
 
+    /** @var int Weight of a request, more than any file has without one. */
+    private const ASKED = 10000000;
+
     /** @var int Days of the log that count as use. */
     private const DAYS = 180;
 
@@ -52,6 +55,7 @@ class inventory {
         $modinfo = get_fast_modinfo($this->course);
         $contexts = $this->contexts($modinfo);
         $use = $this->learners();
+        $asked = requests::numbers((int) $this->course->id);
         $files = [];
         $records = $this->records(array_keys($contexts));
         self::find_captions($records);
@@ -65,6 +69,9 @@ class inventory {
                 && (int) $record->state !== checker::STARTED;
             $record->weight = $record->checked
                 ? (3 * min(10, $record->barriers) + min(10, $record->hurdles)) * (1 + $record->learners) : -1;
+            $record->asked = $asked[$record->pathnamehash] ?? 0;
+            // Somebody who waits for a file comes before all others.
+            $record->weight += $record->asked * self::ASKED;
             $files[] = $record;
         }
         usort($files, static fn(\stdClass $a, \stdClass $b): int =>
@@ -157,7 +164,8 @@ class inventory {
         // Some databases take only some thousand values in one query.
         foreach (array_chunk($contextids, 1000) as $chunk) {
             [$in, $inparams] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'dcmctx');
-            $sql = "SELECT f.id, f.contextid, f.contenthash, f.component, f.filearea, f.filename, f.filesize, f.timemodified,
+            $sql = "SELECT f.id, f.contextid, f.contenthash, f.pathnamehash, f.component, f.filearea,
+                           f.filename, f.filesize, f.timemodified,
                            c.id AS checkid, c.engine, c.state, c.reason, c.format,
                            c.barriers, c.hurdles, c.hints, c.mendable, c.counts
                       FROM {files} f

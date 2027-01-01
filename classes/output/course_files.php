@@ -97,6 +97,8 @@ class course_files implements renderable, templatable {
             'sesskey' => sesskey(),
             'action' => $url->out(false),
             'upload' => (new \moodle_url('/local/docmender/file.php', ['id' => $this->course->id]))->out(false),
+            'requests' => (new \moodle_url('/local/docmender/requests.php', ['id' => $this->course->id]))->out(false),
+            'requestnumber' => array_sum(array_column($this->files, 'asked')),
             'history' => (new \moodle_url('/local/docmender/history.php', ['id' => $this->course->id]))->out(false),
             'hasfiles' => (bool) $this->files,
             'total' => count($this->files),
@@ -187,6 +189,7 @@ class course_files implements renderable, templatable {
             'details' => $this->details($file),
             'mendable' => $file->checked && $file->mendable > 0,
             'learners' => self::learners($file),
+            'asked' => $file->asked,
         ];
     }
 

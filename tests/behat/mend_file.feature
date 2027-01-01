@@ -106,6 +106,47 @@ Feature: Mend a file
     And I should see "The originals are back in the course."
     And I should see "Originals brought back: 2"
 
+  Scenario: A student asks for a better version and a teacher answers
+    Given the following "activities" exist:
+      | activity | course | name     | defaultfilename                               | uploaded |
+      | resource | RD     | Course 1 | local/docmender/tests/fixtures/practical.docx | 1        |
+    And I log in as "student1"
+    And I am on "R & D" course homepage
+    And I navigate to "Ask for a better version of a file" in current page administration
+    And the page should meet accessibility standards
+    And I set the following fields to these values:
+      | What is the trouble?                           | Pictures or diagrams are not described |
+      | Anything that helps your teachers (optional)   | Drawing with p<0.05                    |
+    And I press "Send"
+    And I should see "Your request was sent."
+    And I should see "Waiting for your teachers."
+    And the page should meet accessibility standards
+    When I log in as "teacher1"
+    And I am on "R & D" course homepage
+    And I navigate to "Docmender" in current page administration
+    And I follow "Requests of learners (1)"
+    Then I should see "Drawing with p<0.05"
+    And I should see "A learner,"
+    And I should not see "Sam Student"
+    And the page should meet accessibility standards
+    And I set the field "Answer to all who asked for this file" to "A new version comes on Monday."
+    And I press "Answer and close"
+    And I should see "Answer sent. Learners: 1."
+    And I should see "There are no open requests."
+    And I log in as "student1"
+    And I am on "R & D" course homepage
+    And I navigate to "Ask for a better version of a file" in current page administration
+    And I should see "A new version comes on Monday."
+
+  Scenario: A teacher gets a note after uploading a file with barriers
+    Given I log in as "teacher1"
+    And I am on "R & D" course homepage with editing mode on
+    And I add a resource activity to course "R & D" section "1"
+    And I set the field "Name" to "Lab rules"
+    And I upload "local/docmender/tests/fixtures/practical.docx" file to "Select files" filemanager
+    When I press "Save and return to course"
+    Then I should see "Some learners cannot use this file as it is: practical.docx."
+
   Scenario: A student does not see the page
     Given I log in as "student1"
     When I am on "R & D" course homepage

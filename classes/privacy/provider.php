@@ -25,8 +25,8 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
 /**
- * Who replaced a file and who described a picture. Both belong to the course, so a deletion removes the person from
- * the row and leaves the work for the others.
+ * Who replaced a file, described a picture or asked for a better version. Work for the course stays when a person is
+ * deleted, only the name is taken out. Requests are deleted.
  *
  * @package    local_docmender
  * @copyright  2027 Fliega {@link http://fliega.com}
@@ -41,6 +41,7 @@ class provider implements
         'local_docmender_change' => ['filename', 'changes', 'timecreated', 'timeundone'],
         'local_docmender_text' => ['description', 'timemodified'],
         'local_docmender_job' => ['kinds', 'timecreated'],
+        'local_docmender_request' => ['filename', 'reason', 'message', 'named', 'state', 'answer', 'timecreated', 'timeclosed'],
     ];
 
     #[\Override]
@@ -101,7 +102,7 @@ class provider implements
                 $rows = $DB->get_records($table, $conditions, 'id', 'id, ' . implode(', ', $columns));
                 foreach ($rows as $row) {
                     unset($row->id);
-                    foreach (['timecreated', 'timemodified', 'timeundone'] as $time) {
+                    foreach (['timecreated', 'timemodified', 'timeundone', 'timeclosed'] as $time) {
                         if (isset($row->$time)) {
                             $row->$time = $row->$time ? transform::datetime($row->$time) : null;
                         }
@@ -148,8 +149,11 @@ class provider implements
     private static function forget(\context_course $context, ?array $userids): void {
         global $DB;
         [$in, $params] = $userids === null ? ['> 0', []] : $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        $conditions = ['courseid' => $context->instanceid] + $params;
+        // A request is the personal matter of a learner, so nothing of it stays.
+        $DB->delete_records_select('local_docmender_request', "courseid = :courseid AND userid $in", $conditions);
+        $DB->set_field_select('local_docmender_request', 'userclosed', 0, "courseid = :courseid AND userclosed $in", $conditions);
         foreach (array_keys(self::TABLES) as $table) {
-            $conditions = ['courseid' => $context->instanceid] + $params;
             $DB->set_field_select($table, 'userid', 0, "courseid = :courseid AND userid $in", $conditions);
         }
         $select = "contextid = :contextid AND component = :component AND filearea = :area AND userid $in";
