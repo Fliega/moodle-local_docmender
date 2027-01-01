@@ -22,6 +22,12 @@ graphic, slide seven, graphic", in an English voice that reads German words.
 Learners can ask for a better version of a file they cannot use. They do not have to give their name or a reason. Such a file moves to
 the top of the list, and as soon as it is replaced, everybody who asked gets a message.
 
+**Hear it yourself.** "Listen like a screen reader" reads the document aloud the way a blind student gets it: "Picture, no
+description". Play it once before and once after mending.
+
+For a PDF without tags, Docmender looks for the Word or PowerPoint file it was made from, in all your courses, and tells you how to
+export it again.
+
 **Keep your own copy of the original before you replace a file**, and open the mended one in its program. Docmender stores the
 original too, for one year, and brings it back with one click. If somebody has uploaded another version in the meantime, nothing is
 overwritten, in neither direction.
@@ -56,6 +62,12 @@ every other part with the original, byte by byte, and the text of the changed pa
 original bytes stay where they were. If a comparison fails, the copy is thrown away and you are told.
 
 Signed files are checked but never changed. Files with a password cannot be read.
+
+## For faculties and administrators
+
+Under **Reports > Accessibility of files**, and in the menu of a category, stands how many files have no barriers, how this changes
+from week to week, what is found most often, and which courses need help first. It holds no figures about people. A goal, a monthly
+reminder for teachers, the note after an upload and the time originals are kept are in the settings.
 
 ## Limits
 

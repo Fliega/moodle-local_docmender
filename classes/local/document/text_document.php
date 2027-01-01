@@ -23,7 +23,7 @@ namespace local_docmender\local\document;
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class text_document extends plain_document {
+class text_document extends plain_document implements readable {
     /** @var string A picture in Markdown: its description and its address. */
     private const PICTURE = '~!\[([^\]\r\n]*+)\]\(([^)\r\n]*+)\)~';
 
@@ -56,6 +56,23 @@ class text_document extends plain_document {
         }
         $report->set_fact('words', $words);
         return $report;
+    }
+
+    #[\Override]
+    public function read(reading $reading): void {
+        foreach (preg_split('/\R/', self::decode($this->content)) as $line) {
+            $isheading = preg_match('/^(#{1,6})\s+(.+)$/u', $line, $match);
+            $more = $isheading
+                ? $reading->add(reading::HEADING, $match[2], strlen($match[1]))
+                : $reading->add(reading::TEXT, preg_replace(self::PICTURE, '', $line) ?? '');
+            preg_match_all(self::PICTURE, $line, $pictures);
+            foreach ($pictures[1] as $alt) {
+                $more = $more && $reading->add(reading::PICTURE, $alt);
+            }
+            if (!$more) {
+                return;
+            }
+        }
     }
 
     #[\Override]

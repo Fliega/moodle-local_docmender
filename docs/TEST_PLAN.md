@@ -152,6 +152,20 @@ The figures come from two tasks. Run "Check files for barriers" and then "Count 
 - [ ] TP-149 Delete a course: its figures are gone from all weeks.
 - [ ] TP-150 Overview with 2,000 courses and a year of figures: the page opens within three seconds.
 
+### Listening and files that belong together
+
+- [ ] TP-160 Open `practical.docx`, "Listen like a screen reader", "Read aloud": the voice follows the marked line. German words sound
+  English, because the file says so. Choose "The language of the text: German" and listen again.
+- [ ] TP-161 "Stop", another speed, another voice, the back button while it reads: the voice ends at once each time.
+- [ ] TP-162 Mend the file and choose "Listen to the mended copy": the descriptions are read, and the red marks are gone.
+- [ ] TP-163 A presentation: each slide is announced with number and title, and the title is not read a second time.
+- [ ] TP-164 An Arabic and a Chinese document: the right voice, or a note that this device has none.
+- [ ] TP-165 A browser without voices: the list stays readable, and a note says why nothing is heard.
+- [ ] TP-166 A PDF without tags named "Lecture 3_final.pdf" and "Lecture 3 v2.docx" in another course of the same teacher: the Word
+  file is named with its course. A teacher without rights in that course does not see it.
+- [ ] TP-167 Upload "Lab rules (1).docx" with other content after "Lab rules.docx": the older file shows the note, the newer does not.
+- [ ] TP-168 Change the number of the file in the address of the listening page to one of another course: "no longer there".
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.

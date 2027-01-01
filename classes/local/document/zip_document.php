@@ -275,6 +275,7 @@ abstract class zip_document implements document {
      * @param string $text Text of the file.
      */
     public static function check_language(report $report, string $noted, string $text): void {
+        $report->language = $noted;
         $heard = language::detect($text);
         $tag = $heard === '' ? '' : language::suggest($text);
         if (trim($noted) === '') {

@@ -60,6 +60,8 @@ class samples {
         $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
         foreach ($parts as $name => $content) {
             $zip->addFromString($name, $content);
+            // Always the same time, else two equal samples differ when a second passes in between.
+            $zip->setMtimeName($name, 1767225600);
         }
         $zip->close();
     }

@@ -23,7 +23,7 @@ namespace local_docmender\local\document;
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class open_document extends zip_document {
+class open_document extends zip_document implements readable {
     /** @var string[] Namespaces, the same prefixes as in the standard. */
     private const NS = [
         'office' => 'urn:oasis:names:tc:opendocument:xmlns:office:1.0',
@@ -85,6 +85,80 @@ class open_document extends zip_document {
         }
         $report->set_fact('pictures', $xpath->query(self::DRAWINGS)->length);
         return $report;
+    }
+
+    #[\Override]
+    public function read(reading $reading): void {
+        $this->refuse_encrypted();
+        $xpath = $this->query(self::CONTENT);
+        $slides = 0;
+        // A table is read as a whole, and a text inside of a frame belongs to the paragraph with the frame.
+        $blocks = '/office:document-content/office:body/*[self::office:text or self::office:presentation or self::office:drawing]'
+            . '/descendant::*[self::text:h or self::text:p or self::table:table or self::draw:page'
+            . ' or self::draw:frame[draw:image or draw:object]]'
+            . '[not(ancestor::office:annotation or ancestor::presentation:notes or ancestor::table:table)]';
+        foreach ($xpath->query($blocks) as $block) {
+            $istitle = $xpath->evaluate('boolean(ancestor::draw:frame[@presentation:class="title"] or ancestor::text:p)', $block);
+            $more = match ($block->localName) {
+                'page' => $reading->add(
+                    reading::SLIDE,
+                    self::first($xpath, './/draw:frame[@presentation:class="title"]', $block)?->textContent ?? '',
+                    ++$slides
+                ),
+                'table' => $this->read_table($reading, $xpath, $block),
+                'frame' => $this->is_decoration($xpath, $block) || $reading->add(
+                    reading::PICTURE,
+                    self::text_of($xpath, 'svg:title | svg:desc', $block, ' ')
+                ),
+                'h' => $reading->add(
+                    reading::HEADING,
+                    $block->textContent,
+                    (int) ($block->getAttributeNS(self::NS['text'], 'outline-level') ?: 1)
+                ),
+                default => $istitle || $reading->add(reading::TEXT, self::text_of($xpath, './/text()'
+                    . '[not(ancestor::svg:title or ancestor::svg:desc or ancestor::office:annotation)]', $block)),
+            };
+            if (!$more) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * Joins the text of some nodes.
+     *
+     * @param \DOMXPath $xpath XPath of the content.
+     * @param string $query The nodes.
+     * @param \DOMElement $context Where to start.
+     * @param string $glue Text between two nodes.
+     * @return string
+     */
+    private static function text_of(\DOMXPath $xpath, string $query, \DOMElement $context, string $glue = ''): string {
+        $texts = [];
+        foreach ($xpath->query($query, $context) as $node) {
+            $texts[] = $node->textContent;
+        }
+        return implode($glue, $texts);
+    }
+
+    /**
+     * Reads a table row by row.
+     *
+     * @param reading $reading The list of lines.
+     * @param \DOMXPath $xpath XPath of the content.
+     * @param \DOMElement $table The table.
+     * @return bool Whether more lines are wanted.
+     */
+    private function read_table(reading $reading, \DOMXPath $xpath, \DOMElement $table): bool {
+        $rows = [];
+        foreach ($xpath->query('.//table:table-row', $table) as $row) {
+            $cells = [];
+            foreach ($xpath->query('table:table-cell', $row) as $cell) {
+                $cells[] = $cell->textContent;
+            }
+            $rows[] = $cells;
+        }
+        return $reading->add_table($rows, (bool) self::first($xpath, 'table:table-header-rows', $table));
     }
 
     #[\Override]
@@ -249,6 +323,22 @@ class open_document extends zip_document {
     }
 
     /**
+     * Whether a picture is marked as decoration.
+     *
+     * @param \DOMXPath $xpath XPath of the content.
+     * @param \DOMElement $frame The frame of the picture.
+     * @return bool
+     */
+    private function is_decoration(\DOMXPath $xpath, \DOMElement $frame): bool {
+        $name = $frame->getAttributeNS(self::NS['draw'], 'style-name');
+        $style = $name === '' || str_contains($name, '"') ? null : self::first(
+            $xpath,
+            '/descendant::office:automatic-styles/style:style[@style:name="' . $name . '"]/style:graphic-properties'
+        );
+        return $style && $style->getAttributeNS(self::NS['loext'], 'decorative') === 'true';
+    }
+
+    /**
      * Looks at the description of a picture or object.
      *
      * @param report $report The report.
@@ -257,12 +347,7 @@ class open_document extends zip_document {
      * @param int $index Number of the frame.
      */
     private function check_frame(report $report, \DOMXPath $xpath, \DOMElement $frame, int $index): void {
-        $name = $frame->getAttributeNS(self::NS['draw'], 'style-name');
-        $style = $name === '' || str_contains($name, '"') ? null : self::first(
-            $xpath,
-            '/descendant::office:automatic-styles/style:style[@style:name="' . $name . '"]/style:graphic-properties'
-        );
-        if ($style && $style->getAttributeNS(self::NS['loext'], 'decorative') === 'true') {
+        if ($this->is_decoration($xpath, $frame)) {
             return;
         }
         $alt = self::first($xpath, 'svg:title', $frame)?->textContent ?? '';

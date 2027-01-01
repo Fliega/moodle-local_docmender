@@ -259,6 +259,15 @@ class markup {
     }
 
     /**
+     * The whole page in UTF-8.
+     *
+     * @return string
+     */
+    public function source(): string {
+        return encoding::convert($this->html, $this->encoding) ?? $this->html;
+    }
+
+    /**
      * Whether the page says somewhere that its text runs from right to left.
      *
      * @return bool

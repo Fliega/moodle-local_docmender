@@ -27,6 +27,10 @@
 
     Example context (json):
     {
+        "listen": "https://example.org/local/docmender/listen.php?id=2&file=7",
+        "newer": [{"name": "practical v2.docx", "url": "https://example.org/b", "place": "Week 3", "date": "4 January 2027"}],
+        "sources": [{"name": "practical.docx", "url": "https://example.org/c", "place": "Week 3", "course": "Cell biology",
+            "date": "4 January 2027", "sure": true, "elsewhere": false}],
         "filename": "Lab course.pptx",
         "facts": "24 slides, 12 pictures",
         "action": "https://example.org/local/docmender/file.php",
@@ -66,6 +70,27 @@
 <div class="dcm-check">
     <h3 class="dcm-filename"><bdi>{{filename}}</bdi></h3>
     {{#facts}}<p class="text-body-secondary">{{facts}}</p>{{/facts}}
+    {{#listen}}<p><a class="btn btn-secondary" href="{{listen}}">{{#str}}listen, local_docmender{{/str}}</a></p>{{/listen}}
+    {{#newer.0}}
+        <div class="alert alert-info">
+            <p>{{#str}}newertitle, local_docmender{{/str}}</p>
+            <ul class="dcm-changes">
+                {{#newer}}<li><a href="{{url}}"><bdi>{{name}}</bdi></a> <span class="dcm-small">{{place}}, {{date}}</span></li>{{/newer}}
+            </ul>
+        </div>
+    {{/newer.0}}
+    {{#sources.0}}
+        <div class="alert alert-info">
+            <p><strong>{{#str}}sourcetitle, local_docmender{{/str}}</strong></p>
+            <ul class="dcm-changes">
+                {{#sources}}
+                    <li><a href="{{url}}"><bdi>{{name}}</bdi></a>
+                        <span class="dcm-small">{{place}}{{#elsewhere}}, {{course}}{{/elsewhere}}, {{date}}{{#sure}}. {{#str}}sourcesure, local_docmender{{/str}}{{/sure}}</span></li>
+                {{/sources}}
+            </ul>
+            <p>{{#str}}sourcehow, local_docmender{{/str}}</p>
+        </div>
+    {{/sources.0}}
     {{#clean}}
         <div class="alert alert-success" role="status">{{#str}}clean, local_docmender{{/str}}</div>
     {{/clean}}

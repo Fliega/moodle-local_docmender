@@ -23,7 +23,7 @@ namespace local_docmender\local\document;
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class web_document extends plain_document {
+class web_document extends plain_document implements readable {
     #[\Override]
     public function inspect(): report {
         $markup = new markup($this->content);
@@ -41,6 +41,11 @@ class web_document extends plain_document {
         $report->set_fact('pictures', count($markup->tags('img')));
         $report->set_fact('tables', count($markup->tags('table')));
         return $report;
+    }
+
+    #[\Override]
+    public function read(reading $reading): void {
+        (new markup_reader($reading))->read((new markup($this->content))->source());
     }
 
     #[\Override]

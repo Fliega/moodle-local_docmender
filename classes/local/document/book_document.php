@@ -23,7 +23,7 @@ namespace local_docmender\local\document;
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class book_document extends zip_document {
+class book_document extends zip_document implements readable {
     /** @var string[] Namespaces by prefix. */
     private const NS = [
         'c' => 'urn:oasis:names:tc:opendocument:xmlns:container',
@@ -162,6 +162,16 @@ class book_document extends zip_document {
     #[\Override]
     protected function is_signed(): bool {
         return $this->package->has('META-INF/signatures.xml');
+    }
+
+    #[\Override]
+    public function read(reading $reading): void {
+        foreach ($this->chapters() as $chapter) {
+            (new markup_reader($reading))->read($chapter->source());
+            if ($reading->is_cut()) {
+                return;
+            }
+        }
     }
 
     #[\Override]
