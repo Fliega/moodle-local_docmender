@@ -1,0 +1,130 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/job
+
+    A mass job: progress, plan or result.
+
+    Context variables required for this template:
+    * action, jobid, courseid, sesskey, self - Values for the forms.
+    * statename, isbusy, done, all - State and progress.
+    * isready, hasplanned, planned, plannednumber, istrial, trial - The plan.
+    * hasreplaced, replaced, replacednumber, hasrefused, refused, refusednumber - The result.
+    * returnednumber, nothingnumber, download, canundo - More about the result.
+
+    Example context (json):
+    {
+        "action": "https://example.org/local/docmender/job.php?id=2",
+        "jobid": 3,
+        "courseid": 2,
+        "sesskey": "abc",
+        "self": "https://example.org/local/docmender/job.php?id=2&job=3",
+        "statename": "The plan is ready.",
+        "isbusy": false,
+        "done": 5,
+        "all": 5,
+        "isready": true,
+        "hasplanned": true,
+        "plannednumber": 1,
+        "planned": [{
+            "id": 8,
+            "filename": "Lecture 1.pptx",
+            "url": "https://example.org/local/docmender/file.php?id=2&file=4",
+            "changes": [{"text": "Title: Cells", "where": ""}],
+            "more": 2
+        }],
+        "istrial": false,
+        "trial": 3,
+        "hasreplaced": true,
+        "replacednumber": 1,
+        "replaced": [{"filename": "Lecture 2.pptx", "url": "https://example.org/local/docmender/file.php?id=2&file=5"}],
+        "hasrefused": true,
+        "refusednumber": 1,
+        "refused": [{"filename": "Contract.pdf", "url": "https://example.org/local/docmender/file.php?id=2&file=6", "reason": "Signed."}],
+        "returnednumber": 0,
+        "nothingnumber": 3,
+        "download": "https://example.org/local/docmender/job.php?id=2&job=3&download=1",
+        "canundo": true
+    }
+}}
+<p class="dcm-result">{{statename}}</p>
+{{#isbusy}}
+    <div class="dcm-progress" data-url="{{self}}">
+        <label for="dcm-bar">{{#str}}jobprogress, local_docmender{{/str}} <span class="dcm-done">{{done}}</span> / {{all}}</label>
+        <progress id="dcm-bar" value="{{done}}" max="{{all}}"></progress>
+        <p>{{#str}}jobhint, local_docmender{{/str}}</p>
+        <p class="dcm-stopped alert alert-warning" role="alert" hidden>{{#str}}jobstopped, local_docmender{{/str}}</p>
+        <span class="visually-hidden" role="status"></span>
+        <a class="btn btn-secondary" href="{{self}}">{{#str}}lookagain, local_docmender{{/str}}</a>
+    </div>
+{{/isbusy}}
+{{^isbusy}}
+    {{#nothingnumber}}<p>{{#str}}jobnothing, local_docmender, {{nothingnumber}}{{/str}}</p>{{/nothingnumber}}
+    {{#returnednumber}}<p>{{#str}}jobreturned, local_docmender, {{returnednumber}}{{/str}}</p>{{/returnednumber}}
+    {{#hasreplaced}}
+        <h3>{{#str}}jobreplaced, local_docmender, {{replacednumber}}{{/str}}</h3>
+        {{#isready}}<p>{{#str}}jobtrialdone, local_docmender{{/str}}</p>{{/isready}}
+        <ul class="dcm-plain">{{#replaced}}<li><a class="dcm-filename" href="{{url}}">{{filename}}</a></li>{{/replaced}}</ul>
+        {{#canundo}}
+            <form method="post" action="{{action}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="job" value="{{jobid}}">
+                <input type="hidden" name="action" value="undo">
+                <button type="submit" class="btn btn-secondary">{{#str}}undoall, local_docmender{{/str}}</button>
+            </form>
+        {{/canundo}}
+    {{/hasreplaced}}
+    {{#hasrefused}}
+        <h3>{{#str}}jobrefused, local_docmender, {{refusednumber}}{{/str}}</h3>
+        <ul class="dcm-plain">{{#refused}}<li><a class="dcm-filename" href="{{url}}">{{filename}}</a> <span class="dcm-small">{{reason}}</span></li>{{/refused}}</ul>
+    {{/hasrefused}}
+    {{#hasplanned}}
+        <h3>{{#str}}jobplan, local_docmender, {{plannednumber}}{{/str}}</h3>
+        <p>{{#str}}jobplanhint, local_docmender{{/str}}</p>
+        <form method="post" action="{{action}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="job" value="{{jobid}}">
+            <ul class="dcm-files">
+                {{#planned}}
+                    <li class="dcm-file">
+                        <div class="dcm-pick">
+                            <input type="checkbox" class="form-check-input" id="dcm-item-{{id}}" name="items[]" value="{{id}}" checked>
+                        </div>
+                        <div class="dcm-main"><label class="dcm-filename" for="dcm-item-{{id}}">{{filename}}</label></div>
+                        <div class="dcm-state">
+                            {{> local_docmender/changes }}
+                            {{#more}}<p class="dcm-small">{{#str}}morechanges, local_docmender, {{more}}{{/str}}</p>{{/more}}
+                        </div>
+                    </li>
+                {{/planned}}
+            </ul>
+            <div class="alert alert-warning">
+                <p><strong>{{#str}}replacewarning, local_docmender{{/str}}</strong></p>
+                <p>{{#str}}masswarning, local_docmender{{/str}}</p>
+                <p><a class="btn btn-secondary" href="{{download}}">{{#str}}downloadoriginals, local_docmender{{/str}}</a></p>
+            </div>
+            <div class="form-check dcm-confirm">
+                <input type="checkbox" class="form-check-input" id="dcm-confirmed" name="confirmed" value="1" required>
+                <label class="form-check-label" for="dcm-confirmed">{{#str}}confirmmass, local_docmender{{/str}}</label>
+            </div>
+            <div class="dcm-buttons">
+                {{#istrial}}<button type="submit" class="btn btn-primary" name="action" value="trial">{{#str}}trybutton, local_docmender, {{trial}}{{/str}}</button>{{/istrial}}
+                <button type="submit" class="btn {{#istrial}}btn-secondary{{/istrial}}{{^istrial}}btn-primary{{/istrial}}" name="action" value="all">{{#str}}replaceall, local_docmender{{/str}}</button>
+            </div>
+        </form>
+    {{/hasplanned}}
+{{/isbusy}}

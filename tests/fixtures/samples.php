@@ -336,4 +336,37 @@ class samples {
         $start = strlen($data);
         file_put_contents($path, $data . $table . 'trailer<</Size 7/Root 1 0 R' . $trailer . ">>\nstartxref\n" . $start . "\n%%EOF\n");
     }
+
+    /**
+     * Adds a file resource with one of the samples to a course, as the current person.
+     *
+     * @param \testing_data_generator $generator The generator.
+     * @param int $courseid The course.
+     * @param string $kind Kind of sample, the name of one of the functions above.
+     * @param string $name Name of the file.
+     * @return \stored_file
+     */
+    public static function resource(
+        \testing_data_generator $generator,
+        int $courseid,
+        string $kind,
+        string $name
+    ): \stored_file {
+        global $USER;
+        $path = make_request_directory() . '/sample';
+        self::$kind($path);
+        $draft = file_get_unused_draft_itemid();
+        get_file_storage()->create_file_from_pathname([
+            'contextid' => \context_user::instance($USER->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $draft,
+            'filepath' => '/',
+            'filename' => $name,
+        ], $path);
+        $module = $generator->create_module('resource', ['course' => $courseid, 'name' => $name, 'files' => $draft]);
+        $context = \context_module::instance($module->cmid);
+        $files = get_file_storage()->get_area_files($context->id, 'mod_resource', 'content', 0, 'id', false);
+        return reset($files);
+    }
 }

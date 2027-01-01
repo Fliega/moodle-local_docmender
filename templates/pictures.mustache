@@ -1,0 +1,95 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/pictures
+
+    Pictures of all files of a course, each described once.
+
+    Context variables required for this template:
+    * action, courseid, sesskey, job - Values for the forms.
+    * open, known, openurl, knownurl, isdescribed - The two lists.
+    * hasrows, rows, paging - The pictures.
+    * ready - Number of files that can take a description.
+
+    Example context (json):
+    {
+        "action": "https://example.org/local/docmender/pictures.php?id=2",
+        "courseid": 2,
+        "sesskey": "abc",
+        "job": "https://example.org/local/docmender/job.php?id=2",
+        "open": 4,
+        "known": 2,
+        "openurl": "https://example.org/local/docmender/pictures.php?id=2",
+        "knownurl": "https://example.org/local/docmender/pictures.php?id=2&described=1",
+        "isdescribed": false,
+        "hasrows": true,
+        "rows": [{
+            "number": 1,
+            "hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+            "thumbnail": "",
+            "files": "Lecture 1.pptx, Lecture 2.pptx",
+            "context": "Picture 9",
+            "value": "",
+            "isdecorative": false,
+            "maxlength": 1000
+        }],
+        "paging": "",
+        "ready": 3
+    }
+}}
+<p>{{#str}}picturesintro, local_docmender{{/str}}</p>
+<p class="dcm-buttons">
+    <a class="btn btn-secondary{{^isdescribed}} active{{/isdescribed}}" href="{{openurl}}"{{^isdescribed}} aria-current="page"{{/isdescribed}}>{{#str}}picturesopen, local_docmender, {{open}}{{/str}}</a>
+    <a class="btn btn-secondary{{#isdescribed}} active{{/isdescribed}}" href="{{knownurl}}"{{#isdescribed}} aria-current="page"{{/isdescribed}}>{{#str}}picturesknown, local_docmender, {{known}}{{/str}}</a>
+</p>
+{{#ready}}
+    <form method="post" action="{{job}}" class="alert alert-info">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="create">
+        <input type="hidden" name="all" value="1">
+        <input type="hidden" name="kinds[]" value="picture">
+        <p>{{#str}}picturesready, local_docmender, {{ready}}{{/str}}</p>
+        <button type="submit" class="btn btn-primary">{{#str}}picturesplan, local_docmender{{/str}}</button>
+    </form>
+{{/ready}}
+{{^hasrows}}<p>{{#str}}nopictures, local_docmender{{/str}}</p>{{/hasrows}}
+{{#hasrows}}
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="save">
+        <div class="dcm-check">
+            {{#rows}}
+                <div class="dcm-question">
+                    {{#thumbnail}}<img class="dcm-picture" src="{{thumbnail}}" alt="{{#str}}thisone, local_docmender{{/str}}">{{/thumbnail}}
+                    <div class="dcm-answer">
+                        <p class="dcm-context" id="dcm-context-{{number}}">{{files}}{{#context}} <span class="dcm-place text-body-secondary">{{context}}</span>{{/context}}</p>
+                        <label for="dcm-text-{{number}}">{{#str}}ask_picture, local_docmender{{/str}}</label>
+                        <input type="text" class="form-control" id="dcm-text-{{number}}" name="text[{{hash}}]" value="{{value}}"
+                            maxlength="{{maxlength}}" aria-describedby="dcm-context-{{number}}" autocomplete="off">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="dcm-decorative-{{number}}" name="decorative[{{hash}}]"
+                                value="1"{{#isdecorative}} checked{{/isdecorative}} aria-describedby="dcm-context-{{number}}">
+                            <label class="form-check-label" for="dcm-decorative-{{number}}">{{#str}}decorative, local_docmender{{/str}}</label>
+                        </div>
+                    </div>
+                </div>
+            {{/rows}}
+        </div>
+        <button type="submit" class="btn btn-primary">{{#str}}picturessave, local_docmender{{/str}}</button>
+    </form>
+    {{{paging}}}
+{{/hasrows}}

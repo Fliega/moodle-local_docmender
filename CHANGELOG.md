@@ -13,6 +13,9 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
 - The same file in other activities and courses can be replaced in the same step.
 - The original is stored before anything else happens and can be brought back with one click. Nothing happens when somebody has
   changed the file in the meantime. A task deletes originals after one year.
+- Mass work: a plan for many files that changes nothing, a trial with three files, then all others, and one button to take
+  everything back. All originals can be downloaded as one archive first. The work goes on when the page is closed.
+- A page that shows each picture without description once for all files of a course. The description then goes into all of them.
 - Long OpenDocument texts are checked ten times faster.
 - Descriptions of pictures are remembered for the other files of a course.
 

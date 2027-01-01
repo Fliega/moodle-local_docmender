@@ -25,7 +25,7 @@ namespace local_docmender;
  */
 class observer {
     /** @var string[] Tables with the number of a course. */
-    private const TABLES = ['local_docmender_text', 'local_docmender_change'];
+    private const TABLES = ['local_docmender_text', 'local_docmender_change', 'local_docmender_job'];
 
     /**
      * Deletes what belongs to a deleted course. Moodle deletes its files.
@@ -34,6 +34,8 @@ class observer {
      */
     public static function course_deleted(\core\event\course_deleted $event): void {
         global $DB;
+        $jobs = 'jobid IN (SELECT id FROM {local_docmender_job} WHERE courseid = ?)';
+        $DB->delete_records_select('local_docmender_item', $jobs, [$event->objectid]);
         foreach (self::TABLES as $table) {
             $DB->delete_records($table, ['courseid' => $event->objectid]);
         }

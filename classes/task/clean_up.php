@@ -16,10 +16,12 @@
 
 namespace local_docmender\task;
 
+use local_docmender\local\checker;
+use local_docmender\local\job;
 use local_docmender\local\replacer;
 
 /**
- * Deletes originals whose time is over.
+ * Deletes originals whose time is over, and what belongs to deleted files.
  *
  * @package    local_docmender
  * @copyright  2027 Fliega {@link http://fliega.com}
@@ -34,5 +36,7 @@ class clean_up extends \core\task\scheduled_task {
     #[\Override]
     public function execute(): void {
         mtrace(replacer::expire() . ' originals deleted.');
+        mtrace(job::clean() . ' old jobs deleted.');
+        mtrace(checker::clean() . ' results of deleted files removed.');
     }
 }
