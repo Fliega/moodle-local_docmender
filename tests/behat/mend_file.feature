@@ -31,7 +31,7 @@ Feature: Mend a file
     And I set the field "What does the picture show?" to "Red square"
     And I press "Mend a copy"
     And I should see "practical (mended).docx"
-    And I should see "Your original file was not changed."
+    And I should see "The file you started with was not changed."
     And I should see "A heading level is left out"
     And I should not see "Picture without description"
 
@@ -54,6 +54,29 @@ Feature: Mend a file
     And I press "Apply"
     And I click on "practical.docx" "link" in the ".dcm-files" "css_element"
     And I should see "Picture without description"
+
+  Scenario: A teacher replaces a file in the course and brings the original back
+    Given the following "activities" exist:
+      | activity | course | name      | defaultfilename                                | uploaded |
+      | resource | RD     | Lab rules | local/docmender/tests/fixtures/practical.docx  | 1        |
+    And I log in as "teacher1"
+    And I am on "R & D" course homepage
+    And I navigate to "Docmender" in current page administration
+    And I press "Check now"
+    And I click on "practical.docx" "link" in the ".dcm-files" "css_element"
+    And I press "Mend a copy"
+    And I should see "Keep your own copy of the original before you replace it."
+    And I should see "Title: Praktikum Zellbiologie"
+    And the page should meet accessibility standards
+    When I set the field "I have my own copy of the original and have looked at the mended file." to "1"
+    And I press "Replace the file in the course"
+    Then I should see "Files replaced: 1."
+    And I should see "The mended file is in use."
+    And the page should meet accessibility standards
+    And I press "Bring the original back"
+    And I should see "is back in the course."
+    And I should see "The original is back in use."
+    And I should not see "Bring the original back" in the ".dcm-history" "css_element"
 
   Scenario: A student does not see the page
     Given I log in as "student1"

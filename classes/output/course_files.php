@@ -86,6 +86,7 @@ class course_files implements renderable, templatable {
             'sesskey' => sesskey(),
             'action' => $url->out(false),
             'upload' => (new \moodle_url('/local/docmender/file.php', ['id' => $this->course->id]))->out(false),
+            'history' => (new \moodle_url('/local/docmender/history.php', ['id' => $this->course->id]))->out(false),
             'hasfiles' => (bool) $this->files,
             'total' => count($this->files),
             'withbarriers' => count($barriers),

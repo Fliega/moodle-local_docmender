@@ -19,6 +19,7 @@ namespace local_docmender\local;
 use local_docmender\local\document\document;
 use local_docmender\local\document\factory;
 use local_docmender\local\document\finding;
+use local_docmender\local\document\language;
 use local_docmender\local\document\receipt;
 use local_docmender\local\document\repair;
 use local_docmender\local\document\report;
@@ -39,6 +40,9 @@ class workbench {
     /** @var report What was found. */
     public readonly report $report;
 
+    /** @var string[] Marks of pictures by name of the part. */
+    private array $hashes = [];
+
     /** @var document The opened file. */
     private document $document;
 
@@ -46,11 +50,14 @@ class workbench {
      * Opens and checks a file.
      *
      * @param \stored_file $file The file.
+     * @param memory|null $memory Known descriptions of pictures.
      * @throws unreadable_exception
      */
     public function __construct(
         /** @var \stored_file The file. */
-        public readonly \stored_file $file
+        public readonly \stored_file $file,
+        /** @var memory|null Known descriptions of pictures. */
+        private readonly ?memory $memory = null
     ) {
         \core_php_time_limit::raise(300);
         raise_memory_limit(MEMORY_EXTRA);
@@ -106,20 +113,125 @@ class workbench {
     }
 
     /**
-     * Turns the answers of a person into orders.
+     * Mark of a picture that is the same in all files of the site.
+     *
+     * @param string $name Name of the part.
+     * @return string Empty when there is no readable picture.
+     */
+    public function picture_hash(string $name): string {
+        if (!isset($this->hashes[$name])) {
+            $content = $this->picture($name);
+            $this->hashes[$name] = $content === '' ? '' : sha1($content);
+        }
+        return $this->hashes[$name];
+    }
+
+    /**
+     * Value to start with: what is known about the picture, else what the file itself suggests.
+     *
+     * @param finding $finding The finding.
+     * @return string|null Empty for a picture that is known as decoration, null when nothing is known.
+     */
+    public function suggestion(finding $finding): ?string {
+        if ($finding->repair === repair::PICTURE && $this->memory) {
+            $known = $this->memory->get($this->picture_hash($finding->picture));
+            if ($known !== null && ($known !== '' || $this->report->decoration)) {
+                return $known;
+            }
+        }
+        return $finding->suggestion === '' ? null : $finding->suggestion;
+    }
+
+    /**
+     * The answers of a person, without those left open.
      *
      * @param array $answers Lists "text", "decorative", "level" and "mark", each by the number of the question.
-     * @return repair[]
+     * @return string[] Values by number of the question.
      */
-    public function repairs(array $answers): array {
-        $repairs = [];
+    public function values(array $answers): array {
+        $values = [];
         foreach ($this->questions() as $number => $findings) {
             $value = $this->answer($findings[0], $number, $answers);
-            foreach ($value === null ? [] : $findings as $finding) {
-                $repairs[] = new repair($finding->repair, $finding->locator, $value);
+            if ($value !== null) {
+                $values[$number] = $value;
+            }
+        }
+        return $values;
+    }
+
+    /**
+     * Answers that need no person: what is known already, for the chosen kinds of repairs.
+     *
+     * @param string[] $kinds Kinds of repairs.
+     * @return string[] Values by number of the question.
+     */
+    public function known_values(array $kinds): array {
+        $values = [];
+        foreach ($this->questions() as $number => $findings) {
+            $finding = $findings[0];
+            if (!in_array($finding->repair, $kinds, true)) {
+                continue;
+            }
+            $value = $finding->repair === repair::TABLEHEADER ? '1' : $this->suggestion($finding);
+            if ($value !== null) {
+                $values[$number] = $value;
+            }
+        }
+        return $values;
+    }
+
+    /**
+     * Turns values into orders.
+     *
+     * @param string[] $values Values by number of the question.
+     * @return repair[]
+     */
+    public function repairs(array $values): array {
+        $repairs = [];
+        foreach ($this->questions() as $number => $findings) {
+            foreach (isset($values[$number]) ? $findings : [] as $finding) {
+                $repairs[] = new repair($finding->repair, $finding->locator, $values[$number]);
             }
         }
         return $repairs;
+    }
+
+    /**
+     * The changes in words, for the preview and the history.
+     *
+     * @param string[] $values Values by number of the question.
+     * @return array[] Each with what, where and value.
+     */
+    public function describe(array $values): array {
+        $changes = [];
+        foreach ($this->questions() as $number => $findings) {
+            if (!isset($values[$number])) {
+                continue;
+            }
+            $value = $values[$number];
+            $changes[] = [
+                'what' => $findings[0]->repair,
+                'where' => $findings[0]->context,
+                'position' => $findings[0]->position,
+                'format' => $this->report->format,
+                'times' => count($findings),
+                'value' => $findings[0]->repair === repair::LANGUAGE ? language::tag($value) : $value,
+            ];
+        }
+        return $changes;
+    }
+
+    /**
+     * Remembers the descriptions a person has given, for the other files of the course.
+     *
+     * @param string[] $values Values by number of the question.
+     */
+    public function remember(array $values): void {
+        foreach ($this->memory ? $this->questions() : [] as $number => $findings) {
+            if (isset($values[$number]) && $findings[0]->repair === repair::PICTURE) {
+                $this->memory->save($this->picture_hash($findings[0]->picture), $values[$number]);
+            }
+        }
     }
 
     /**

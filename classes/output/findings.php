@@ -149,19 +149,20 @@ class findings implements renderable, templatable {
             $known = ['number' => $number, 'context' => $finding->context, 'place' => $place];
             return $finding->context === '' && $place === '' ? null : $known;
         }
+        $suggestion = $this->workbench->suggestion($finding);
         $noted = $finding->repair === repair::LANGUAGE && $finding->context !== '';
         $item = [
             'number' => $number,
             'context' => $noted ? get_string('noted', 'local_docmender', $finding->context) : $finding->context,
             'place' => $place,
-            'value' => $finding->suggestion,
+            'value' => (string) $suggestion,
             'label' => get_string('ask_' . $finding->repair, 'local_docmender'),
             'maxlength' => repair::MAXLENGTH,
         ];
         switch ($finding->repair) {
             case repair::PICTURE:
                 $item += ['istext' => true, 'decoration' => $this->workbench->report->decoration];
-                $item += ['thumbnail' => $this->thumbnail($finding->picture)];
+                $item += ['thumbnail' => $this->thumbnail($finding->picture), 'isdecorative' => $suggestion === ''];
                 break;
             case repair::TABLEHEADER:
                 $item += ['ismark' => true];

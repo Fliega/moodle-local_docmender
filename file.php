@@ -25,7 +25,9 @@
 require(__DIR__ . '/../../config.php');
 
 use local_docmender\form\upload_form;
+use local_docmender\local\decision;
 use local_docmender\local\document\unreadable_exception;
+use local_docmender\local\memory;
 use local_docmender\local\place;
 use local_docmender\local\workbench;
 use local_docmender\output\findings;
@@ -57,6 +59,7 @@ if ($data = $form->get_data()) {
 }
 
 $page = null;
+$place = null;
 $problem = '';
 $file = $item ? workbench::uploaded($item) : null;
 if ($fileid) {
@@ -68,7 +71,7 @@ if (($item || $fileid) && !$file) {
 }
 if ($file) {
     try {
-        $workbench = new workbench($file);
+        $workbench = new workbench($file, new memory((int) $course->id));
         $page = new findings($workbench, (int) $course->id, $item, $fileid);
         if ($action === 'mend') {
             require_sesskey();
@@ -76,15 +79,18 @@ if ($file) {
             if (required_param('hash', PARAM_ALPHANUM) !== $file->get_contenthash()) {
                 throw new moodle_exception('filegone', 'local_docmender', $url);
             }
-            $repairs = $workbench->repairs([
+            $values = $workbench->values([
                 'text' => optional_param_array('text', [], PARAM_RAW),
                 'decorative' => optional_param_array('decorative', [], PARAM_BOOL),
                 'level' => optional_param_array('level', [], PARAM_INT),
                 'mark' => optional_param_array('mark', [], PARAM_BOOL),
             ]);
-            if ($repairs) {
-                [$new, $receipt] = $workbench->mend($repairs);
-                $page = new mended($workbench, new workbench($new), $receipt, (int) $course->id);
+            if ($values) {
+                [$new, $receipt] = $workbench->mend($workbench->repairs($values));
+                $workbench->remember($values);
+                $changes = $workbench->describe($values);
+                decision::remember($new, $file, $changes);
+                $page = new mended($workbench, new workbench($new), $receipt, $changes, (int) $course->id, $place);
             } else {
                 $problem = get_string('nothingchosen', 'local_docmender');
             }

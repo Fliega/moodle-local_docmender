@@ -115,3 +115,48 @@
     flex: 1 1 18rem;
     min-width: 0;
 }
+
+.dcm-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.dcm-replace {
+    margin: 2rem 0;
+}
+
+.dcm-replace form {
+    margin-bottom: 1.5rem;
+}
+
+.dcm-legend {
+    font-size: 1rem;
+}
+
+.dcm-confirm {
+    margin: 1rem 0;
+}
+
+.dcm-changes {
+    margin-bottom: 0.75rem;
+    padding-inline-start: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.dcm-compare {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.dcm-compare section {
+    flex: 1 1 24rem;
+    min-width: 0;
+}
+
+.dcm-compare iframe {
+    width: 100%;
+    height: 75vh;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+}

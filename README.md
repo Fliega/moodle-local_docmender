@@ -7,8 +7,7 @@ tags, asks the few questions only a person can answer, and mends Word, PowerPoin
 Why it matters: a lecturer uploads slides. Most people open them and read. One student uses a screen reader and hears "graphic,
 graphic, slide seven, graphic", in an English voice that reads German words.
 
-> This is an early version (0.1.0, alpha). It lists the files of a course and mends one
-> file at a time. It does not replace files in the course yet.
+> This is an early version (0.1.0, alpha). Try it on a test site first.
 
 ## What happens to a file
 
@@ -17,7 +16,12 @@ graphic, slide seven, graphic", in an English voice that reads German words.
 2. You see what shuts people out, and why. Where the file gives a hint, the answer is filled in already: the title from the first
    heading, the language from the words, the title of a slide from its highest line.
 3. You answer what is left. A logo that is on fourteen slides is described once.
-4. You get a copy and a receipt. The original is never written to.
+4. You get a mended copy and a list of every change. The file you started with stays as it is.
+5. If you like the result, you put it in the place of the old file. Links in the course stay the same.
+
+**Keep your own copy of the original before you replace a file**, and open the mended one in its program. Docmender stores the
+original too, for one year, and brings it back with one click. If somebody has uploaded another version in the meantime, nothing is
+overwritten, in neither direction.
 
 ## What it can do with which file
 
@@ -49,7 +53,7 @@ meets a law or a standard. Old formats (doc, ppt, xls, rtf) have to be saved in 
 Moodle 4.5 to 5.3. Put the folder into `local/docmender` (`public/local/docmender` from Moodle 5.1) and open the notifications page.
 Teachers with editing rights and managers can use it, through the capability `local/docmender:mend`. Nothing is sent to another
 server. New files are checked by a scheduled task, each content once, also when it is used in twelve courses. The results contain no
-personal data.
+personal data. Of a replaced file, the plugin stores the original and who replaced it.
 
 [Test plan](docs/TEST_PLAN.md) | [Changes](CHANGELOG.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
 | [fliega.com](http://fliega.com)

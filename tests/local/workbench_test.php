@@ -90,8 +90,8 @@ final class workbench_test extends \advanced_testcase {
         $number = array_key_first($pictures);
 
         $this->assertSame([], $workbench->repairs([]));
-        $this->assertSame([], $workbench->repairs(['text' => [$number => '  ', 999 => 'x'], 'mark' => [$number => 1]]));
-        $repairs = $workbench->repairs(['text' => [$number => 'Field in spring']]);
+        $this->assertSame([], $workbench->values(['text' => [$number => '  ', 999 => 'x'], 'mark' => [$number => 1]]));
+        $repairs = $workbench->repairs($workbench->values(['text' => [$number => 'Field in spring']]));
         $this->assertCount(2, $repairs);
         [$new, $receipt] = $workbench->mend($repairs);
         $this->assertSame(2, $receipt->applied);
@@ -99,8 +99,8 @@ final class workbench_test extends \advanced_testcase {
         $this->assertNotEquals($workbench->file->get_itemid(), $new->get_itemid());
         $this->assertArrayNotHasKey('picturenoalt', (new workbench($new))->report->counts());
 
-        $decorative = $workbench->repairs(['text' => [$number => 'ignored'], 'decorative' => [$number => 1]]);
-        $this->assertSame('', $decorative[0]->value);
+        $decorative = $workbench->values(['text' => [$number => 'ignored'], 'decorative' => [$number => 1]]);
+        $this->assertSame('', $workbench->repairs($decorative)[0]->value);
     }
 
     /**
@@ -126,7 +126,8 @@ final class workbench_test extends \advanced_testcase {
             $this->assertStringNotContainsString('[[', $html);
 
             [$new, $receipt] = $workbench->mend([new repair(repair::TITLE, '', 'New')]);
-            $page = new mended($workbench, new workbench($new), $receipt, 2);
+            $changes = $workbench->describe($workbench->known_values(['title', 'picture']));
+            $page = new mended($workbench, new workbench($new), $receipt, $changes, 2);
             $html = $output->render_from_template('local_docmender/mended', $page->export_for_template($output));
             $this->assertStringContainsString('forcedownload=1', $html);
             $this->assertStringNotContainsString('[[', $html);

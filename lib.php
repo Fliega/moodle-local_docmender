@@ -41,3 +41,33 @@ function local_docmender_extend_navigation_course(navigation_node $navigation, s
         );
     }
 }
+
+/**
+ * Serves the originals of replaced files.
+ *
+ * @param stdClass $course The course.
+ * @param stdClass|null $cm Not used.
+ * @param context $context Context of the course.
+ * @param string $filearea Only "original".
+ * @param array $args Number of the change, then the name of the file.
+ * @param bool $forcedownload Not used, an original is always a download.
+ * @param array $options More options for the download.
+ * @return bool False when there is no such file or the person may not see it.
+ */
+function local_docmender_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
+    global $DB;
+    if ($context->contextlevel != CONTEXT_COURSE || $filearea !== 'original') {
+        return false;
+    }
+    require_login($course);
+    $conditions = ['id' => (int) array_shift($args), 'courseid' => $context->instanceid];
+    $change = $DB->get_record('local_docmender_change', $conditions);
+    if (!$change || !\local_docmender\local\replacer::may_see($change)) {
+        return false;
+    }
+    $file = \local_docmender\local\replacer::original($change);
+    if (!$file) {
+        return false;
+    }
+    send_stored_file($file, 0, 0, true, $options);
+}

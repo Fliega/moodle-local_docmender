@@ -16,16 +16,143 @@
 
 namespace local_docmender\privacy;
 
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\transform;
+use core_privacy\local\request\userlist;
+use core_privacy\local\request\writer;
+
 /**
- * The plugin stores nothing itself. Uploaded files lie in the draft area of the person, which Moodle empties.
+ * Who replaced a file and who described a picture. Both belong to the course, so a deletion removes the person from
+ * the row and leaves the work for the others.
  *
  * @package    local_docmender
  * @copyright  2027 Fliega {@link http://fliega.com}
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
+    /** @var string[][] Columns that are exported, by table. Each table has the columns courseid and userid. */
+    private const TABLES = [
+        'local_docmender_change' => ['filename', 'changes', 'timecreated', 'timeundone'],
+        'local_docmender_text' => ['description', 'timemodified'],
+    ];
+
     #[\Override]
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        foreach (self::TABLES as $table => $columns) {
+            $fields = [];
+            foreach (['userid', ...$columns] as $column) {
+                $fields[$column] = "privacy:metadata:$table:$column";
+            }
+            $collection->add_database_table($table, $fields, "privacy:metadata:$table");
+        }
+        $collection->add_subsystem_link('core_files', [], 'privacy:metadata:core_files');
+        return $collection;
+    }
+
+    #[\Override]
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        $list = new contextlist();
+        foreach (array_keys(self::TABLES) as $table) {
+            $sql = "SELECT ctx.id
+                      FROM {context} ctx
+                      JOIN {{$table}} t ON t.courseid = ctx.instanceid AND ctx.contextlevel = :level
+                     WHERE t.userid = :userid";
+            $list->add_from_sql($sql, ['level' => CONTEXT_COURSE, 'userid' => $userid]);
+        }
+        $sql = "SELECT contextid FROM {files} WHERE component = :component AND filearea = :area AND userid = :userid";
+        $list->add_from_sql($sql, ['component' => 'local_docmender', 'area' => 'original', 'userid' => $userid]);
+        return $list;
+    }
+
+    #[\Override]
+    public static function get_users_in_context(userlist $userlist): void {
+        $context = $userlist->get_context();
+        if (!$context instanceof \context_course) {
+            return;
+        }
+        foreach (array_keys(self::TABLES) as $table) {
+            $sql = "SELECT userid FROM {{$table}} WHERE courseid = :courseid AND userid > 0";
+            $userlist->add_from_sql('userid', $sql, ['courseid' => $context->instanceid]);
+        }
+        $sql = "SELECT userid
+                  FROM {files}
+                 WHERE contextid = :contextid AND component = :component AND filearea = :area AND userid > 0";
+        $params = ['contextid' => $context->id, 'component' => 'local_docmender', 'area' => 'original'];
+        $userlist->add_from_sql('userid', $sql, $params);
+    }
+
+    #[\Override]
+    public static function export_user_data(approved_contextlist $contextlist): void {
+        global $DB;
+        $userid = $contextlist->get_user()->id;
+        foreach ($contextlist->get_contexts() as $context) {
+            if (!$context instanceof \context_course) {
+                continue;
+            }
+            foreach (self::TABLES as $table => $columns) {
+                $conditions = ['courseid' => $context->instanceid, 'userid' => $userid];
+                $rows = $DB->get_records($table, $conditions, 'id', 'id, ' . implode(', ', $columns));
+                foreach ($rows as $row) {
+                    unset($row->id);
+                    foreach (['timecreated', 'timemodified', 'timeundone'] as $time) {
+                        if (isset($row->$time)) {
+                            $row->$time = $row->$time ? transform::datetime($row->$time) : null;
+                        }
+                    }
+                }
+                if ($rows) {
+                    $path = [get_string('pluginname', 'local_docmender'), get_string("privacy:metadata:$table", 'local_docmender')];
+                    writer::with_context($context)->export_data($path, (object) ['rows' => array_values($rows)]);
+                }
+            }
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_all_users_in_context(\context $context): void {
+        if ($context instanceof \context_course) {
+            self::forget($context, null);
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_user(approved_contextlist $contextlist): void {
+        foreach ($contextlist->get_contexts() as $context) {
+            if ($context instanceof \context_course) {
+                self::forget($context, [$contextlist->get_user()->id]);
+            }
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_users(approved_userlist $userlist): void {
+        $context = $userlist->get_context();
+        if ($context instanceof \context_course && $userlist->get_userids()) {
+            self::forget($context, $userlist->get_userids());
+        }
+    }
+
+    /**
+     * Takes people out of the rows of a course.
+     *
+     * @param \context_course $context The course.
+     * @param int[]|null $userids The people, or nothing for all.
+     */
+    private static function forget(\context_course $context, ?array $userids): void {
+        global $DB;
+        [$in, $params] = $userids === null ? ['> 0', []] : $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        foreach (array_keys(self::TABLES) as $table) {
+            $conditions = ['courseid' => $context->instanceid] + $params;
+            $DB->set_field_select($table, 'userid', 0, "courseid = :courseid AND userid $in", $conditions);
+        }
+        $select = "contextid = :contextid AND component = :component AND filearea = :area AND userid $in";
+        $conditions = ['contextid' => $context->id, 'component' => 'local_docmender', 'area' => 'original'] + $params;
+        $DB->set_field_select('files', 'userid', null, $select, $conditions);
     }
 }

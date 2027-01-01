@@ -30,4 +30,9 @@ $tasks = [
         'minute' => 'R',
         'hour' => '*',
     ],
+    [
+        'classname' => \local_docmender\task\clean_up::class,
+        'minute' => 'R',
+        'hour' => '3',
+    ],
 ];
