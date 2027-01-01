@@ -139,7 +139,8 @@ class package {
             return '';
         }
         // The size in the list of contents can be a lie, so one byte more than allowed is asked for.
-        $content = $this->zip->getFromName($name, $limit + 1);
+        // From PHP 8.4 a damaged part also gives a warning. The result says the same.
+        $content = @$this->zip->getFromName($name, $limit + 1);
         if ($content === false) {
             throw new unreadable_exception('damaged', 'part cannot be unpacked: ' . $name);
         }
