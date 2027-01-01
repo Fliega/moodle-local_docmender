@@ -16,6 +16,10 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
 - Mass work: a plan for many files that changes nothing, a trial with three files, then all others, and one button to take
   everything back. All originals can be downloaded as one archive first. The work goes on when the page is closed.
 - A page that shows each picture without description once for all files of a course. The description then goes into all of them.
+- Learners can ask for a better version of a file, from the menu of the course or from a link below the file. They say what the
+  trouble is and decide whether teachers see their name. Teachers see these files first, answer all learners at once, and a
+  replaced file closes its requests by itself. Learners get a message each time.
+- A note right after an upload when a new file has barriers.
 - More kinds of files: web pages, electronic books (EPUB), drawings (SVG), plain text, Markdown and CSV are checked and mended.
   Captions are checked for wrong times and letters, films and sounds for missing captions, and ZIP archives for documents with
   barriers inside. Files of Pages, Numbers and Keynote get the advice which format to export.

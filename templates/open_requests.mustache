@@ -1,0 +1,74 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/open_requests
+
+    Files for which learners need a better version.
+
+    Context variables required for this template:
+    * action, sesskey - Values for the forms.
+    * hasfiles, files - The files with hash, filename, url, place, number, requests, more and maxlength.
+
+    Example context (json):
+    {
+        "action": "https://example.org/local/docmender/requests.php?id=2",
+        "sesskey": "abc",
+        "hasfiles": true,
+        "files": [{
+            "hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+            "filename": "Lab rules.docx",
+            "url": "https://example.org/local/docmender/file.php?id=2&file=7",
+            "place": "Before the first lab",
+            "number": 2,
+            "requests": [{
+                "asker": "A learner",
+                "date": "1 January 2027",
+                "reason": "Pictures or diagrams are not described",
+                "message": "Diagram on page 2"
+            }],
+            "more": 0,
+            "maxlength": 1000
+        }]
+    }
+}}
+<div class="dcm-course">
+    {{^hasfiles}}<p>{{#str}}norequests, local_docmender{{/str}}</p>{{/hasfiles}}
+    {{#hasfiles}}<p>{{#str}}requestsintro, local_docmender{{/str}}</p>{{/hasfiles}}
+    {{#files}}
+        <section class="dcm-group dcm-hurdle" aria-labelledby="dcm-f{{hash}}">
+            <h3 id="dcm-f{{hash}}" class="dcm-filename">{{filename}}</h3>
+            <p class="dcm-small">{{#place}}{{place}}. {{/place}}{{#str}}askednumber, local_docmender, {{number}}{{/str}}</p>
+            <ul class="dcm-items">
+                {{#requests}}
+                    <li class="dcm-request">
+                        <strong>{{reason}}</strong> <span class="dcm-small">{{asker}}, {{date}}</span>
+                        {{#message}}<p class="dcm-words">{{message}}</p>{{/message}}
+                    </li>
+                {{/requests}}
+            </ul>
+            {{#more}}<p>{{#str}}morerequests, local_docmender, {{more}}{{/str}}</p>{{/more}}
+            {{#url}}<p><a class="btn btn-primary" href="{{url}}">{{#str}}checkandmend, local_docmender{{/str}}</a></p>{{/url}}
+            <form method="post" action="{{action}}" class="dcm-reply">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="file" value="{{hash}}">
+                <label for="dcm-a{{hash}}">{{#str}}answer, local_docmender{{/str}}</label>
+                <textarea class="form-control" id="dcm-a{{hash}}" name="answer" rows="2" maxlength="{{maxlength}}" required></textarea>
+                <button type="submit" class="btn btn-secondary">{{#str}}answersend, local_docmender{{/str}}</button>
+            </form>
+        </section>
+    {{/files}}
+</div>

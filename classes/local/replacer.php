@@ -94,6 +94,7 @@ class replacer {
             $lock->release();
         }
         $place->refresh();
+        requests::follow((int) $place->course->id);
         self::trigger(\local_docmender\event\file_replaced::class, $change, $place);
         return (int) $change->id;
     }
@@ -131,6 +132,7 @@ class replacer {
             $lock->release();
         }
         $place->refresh();
+        requests::reopen($change);
         self::trigger(\local_docmender\event\file_restored::class, $change, $place);
     }
 

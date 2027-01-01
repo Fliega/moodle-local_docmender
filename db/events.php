@@ -29,4 +29,20 @@ $observers = [
         'eventname' => \core\event\course_deleted::class,
         'callback' => \local_docmender\observer::class . '::course_deleted',
     ],
+    [
+        'eventname' => \core\event\course_reset_ended::class,
+        'callback' => \local_docmender\observer::class . '::course_reset',
+    ],
+    [
+        'eventname' => \core\event\course_module_created::class,
+        'callback' => \local_docmender\observer::class . '::files_saved',
+    ],
+    [
+        'eventname' => \core\event\course_module_updated::class,
+        'callback' => \local_docmender\observer::class . '::files_saved',
+    ],
+    [
+        'eventname' => \mod_folder\event\folder_updated::class,
+        'callback' => \local_docmender\observer::class . '::files_saved',
+    ],
 ];

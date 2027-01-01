@@ -18,6 +18,7 @@ namespace local_docmender\task;
 
 use local_docmender\local\checker;
 use local_docmender\local\filearea;
+use local_docmender\local\requests;
 
 /**
  * Checks new and changed files of all courses, some minutes each hour.
@@ -57,6 +58,7 @@ class check_files extends \core\task\scheduled_task {
             }
         }
         mtrace($number . ' files checked.');
+        mtrace(requests::follow() . ' requests closed, because the file is another one now.');
     }
 
     /**
