@@ -108,7 +108,7 @@ class place {
         $sql = "SELECT f.id FROM {files} f WHERE f.contenthash = :dcmhash AND f.id <> :dcmself AND $where ORDER BY f.id";
         $params += ['dcmhash' => $this->file->get_contenthash(), 'dcmself' => $this->file->get_id()];
         $copies = [];
-        foreach ($DB->get_fieldset_sql($sql . ' LIMIT 200', $params) as $id) {
+        foreach (array_keys($DB->get_records_sql($sql, $params, 0, 200)) as $id) {
             $place = self::of(get_file_storage()->get_file_by_id($id));
             if ($place && $place->may_edit()) {
                 $copies[(int) $id] = $place;

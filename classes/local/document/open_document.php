@@ -62,15 +62,16 @@ class open_document extends zip_document {
         }
         $report = new report($format[$body->localName], false, $this->is_signed());
         $suggestion = '';
+        $text = $report->format === 'sheet' ? '' : self::plain_text($xpath);
         if ($report->format === 'word') {
-            $suggestion = $this->check_headings($report, $xpath);
+            $suggestion = $this->check_headings($report, $xpath, $text);
             $this->check_tables($report, $xpath);
         } else if ($report->format === 'slides') {
             $suggestion = $this->check_slides($report, $xpath);
         }
         self::check_title($report, $this->title(), $suggestion);
         if ($report->format !== 'sheet') {
-            self::check_language($report, $this->noted_language(), self::plain_text($xpath));
+            self::check_language($report, $this->noted_language(), $text);
         }
         foreach ($xpath->query(self::DRAWINGS) as $index => $frame) {
             $this->check_frame($report, $xpath, $frame, $index);
@@ -121,11 +122,10 @@ class open_document extends zip_document {
      * @return string
      */
     private static function plain_text(\DOMXPath $xpath): string {
+        // One query for both: joining two long lists with "|" compares each node with all others.
+        $query = '/descendant::office:body/descendant::*[self::text:p or self::text:h][not(ancestor::office:annotation)]';
         $text = '';
-        foreach (
-            $xpath->query('/descendant::office:body/descendant::text:p[not(ancestor::office:annotation)] | '
-            . '/descendant::office:body/descendant::text:h') as $paragraph
-        ) {
+        foreach ($xpath->query($query) as $paragraph) {
             $text .= $paragraph->textContent . "\n";
         }
         return $text;
@@ -165,9 +165,10 @@ class open_document extends zip_document {
      *
      * @param report $report The report.
      * @param \DOMXPath $xpath XPath of the content.
+     * @param string $text Text of the document.
      * @return string The first heading.
      */
-    private function check_headings(report $report, \DOMXPath $xpath): string {
+    private function check_headings(report $report, \DOMXPath $xpath, string $text): string {
         $last = 0;
         $first = '';
         $headings = $xpath->query('/descendant::office:text/descendant::text:h');
@@ -180,7 +181,7 @@ class open_document extends zip_document {
             }
             $last = $level;
         }
-        $words = (int) preg_match_all('/[\p{L}\p{N}]+/u', self::plain_text($xpath));
+        $words = (int) preg_match_all('/[\p{L}\p{N}]+/u', $text);
         if ($headings->length === 0 && $words > 600) {
             $report->add(new finding('noheadings', finding::BARRIER));
         }

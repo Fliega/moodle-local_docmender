@@ -20,7 +20,7 @@
     The files of a course with their barriers.
 
     Context variables required for this template:
-    * courseid, sesskey, action, upload - Values for forms and links.
+    * courseid, sesskey, action, upload, history - Values for forms and links.
     * hasfiles, total, withbarriers, clean, waiting - Figures about the course.
     * hasfirst, first - Files to mend first.
     * filters, search - The filter.
@@ -32,6 +32,7 @@
         "sesskey": "abc",
         "action": "https://example.org/local/docmender/index.php?id=2",
         "upload": "https://example.org/local/docmender/file.php?id=2",
+        "history": "https://example.org/local/docmender/history.php?id=2",
         "hasfiles": true,
         "total": 42,
         "withbarriers": 12,
@@ -91,7 +92,10 @@
             </section>
         {{/hasfirst}}
     {{/hasfiles}}
-    <p><a class="btn btn-secondary" href="{{upload}}">{{#str}}checkown, local_docmender{{/str}}</a></p>
+    <p class="dcm-buttons">
+        <a class="btn btn-secondary" href="{{upload}}">{{#str}}checkown, local_docmender{{/str}}</a>
+        <a class="btn btn-secondary" href="{{history}}">{{#str}}history, local_docmender{{/str}}</a>
+    </p>
     {{#hasfiles}}
         <h3>{{#str}}allfiles, local_docmender{{/str}}</h3>
         <form method="get" action="{{action}}" class="dcm-filter">

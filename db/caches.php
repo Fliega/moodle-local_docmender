@@ -25,6 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $definitions = [
+    // Mended files of a person that wait for a decision, with what was checked. Nobody can put another file in their place.
+    'mended' => [
+        'mode' => cache_store::MODE_SESSION,
+        'simplekeys' => true,
+        'simpledata' => true,
+    ],
     // Number of learners who opened each activity of a course. Counting them reads the log.
     'use' => [
         'mode' => cache_store::MODE_APPLICATION,

@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/history
+
+    Files that were replaced in a course.
+
+    Context variables required for this template:
+    * courseid, sesskey, action - Values for the forms.
+    * hasrows, rows, paging - The list.
+
+    Example context (json):
+    {
+        "courseid": 2,
+        "sesskey": "abc",
+        "action": "https://example.org/local/docmender/history.php?id=2",
+        "hasrows": true,
+        "rows": [{
+            "id": 4,
+            "filename": "Lab rules.docx",
+            "place": "File: Before the first lab",
+            "time": "1 January 2027, 10:00 AM",
+            "person": "Tina Teacher",
+            "changes": [{"text": "Title: Lab rules", "where": ""}],
+            "state": "The mended file is in use.",
+            "canundo": true,
+            "download": "https://example.org/pluginfile.php/20/local_docmender/original/4/a.docx",
+            "expires": "1 January 2028"
+        }],
+        "paging": ""
+    }
+}}
+{{^hasrows}}<p>{{#str}}nohistory, local_docmender{{/str}}</p>{{/hasrows}}
+{{#hasrows}}
+    <ul class="dcm-files dcm-history">
+        {{#rows}}
+            <li class="dcm-file">
+                <div class="dcm-main">
+                    <strong class="dcm-filename">{{filename}}</strong>
+                    <span class="dcm-small">{{place}}</span>
+                    <span class="dcm-small">{{time}}{{#person}}, {{person}}{{/person}}</span>
+                    <span class="dcm-small">{{state}}</span>
+                </div>
+                <div class="dcm-state">
+                    {{> local_docmender/changes }}
+                    {{#download}}
+                        <p class="dcm-small">{{#str}}originaluntil, local_docmender, {{expires}}{{/str}}</p>
+                        <div class="dcm-buttons">
+                            <a class="btn btn-secondary btn-sm" href="{{download}}" aria-label="{{#str}}downloadoriginal, local_docmender{{/str}}: {{filename}}">{{#str}}downloadoriginal, local_docmender{{/str}}</a>
+                            {{#canundo}}
+                                <form method="post" action="{{action}}">
+                                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                    <input type="hidden" name="undo" value="{{id}}">
+                                    <button type="submit" class="btn btn-secondary btn-sm" aria-label="{{#str}}undo, local_docmender{{/str}}: {{filename}}">{{#str}}undo, local_docmender{{/str}}</button>
+                                </form>
+                            {{/canundo}}
+                        </div>
+                    {{/download}}
+                </div>
+            </li>
+        {{/rows}}
+    </ul>
+    {{{paging}}}
+{{/hasrows}}

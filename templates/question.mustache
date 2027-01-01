@@ -52,7 +52,7 @@
             {{#decoration}}
                 <div class="form-check">
                     <input type="checkbox" class="form-check-input" id="dcm-decorative-{{number}}" name="decorative[{{number}}]"
-                        value="1" aria-describedby="dcm-context-{{number}}">
+                        value="1"{{#isdecorative}} checked{{/isdecorative}} aria-describedby="dcm-context-{{number}}">
                     <label class="form-check-label" for="dcm-decorative-{{number}}">{{#str}}decorative, local_docmender{{/str}}</label>
                 </div>
             {{/decoration}}

@@ -23,6 +23,8 @@
     * filename, download, size - The new file.
     * before, after - Number of findings in the original and in the copy.
     * applied, skipped, proof - The receipt.
+    * changes - Changes in words, each with text and where.
+    * replace - Values for replacing the file in the course, or false.
     * left, hasleft - What a person has to do in the original program.
     * back, again - Links.
 
@@ -36,6 +38,20 @@
         "applied": 13,
         "skipped": 0,
         "proof": "51 parts of the file are the same byte by byte.",
+        "changes": [{"text": "Title of a slide: Cell division", "where": "Slide 4"}],
+        "replace": {
+            "action": "https://example.org/local/docmender/replace.php",
+            "courseid": 2,
+            "itemid": 5,
+            "sesskey": "abc",
+            "place": "Lecture 1",
+            "original": "https://example.org/draftfile.php/5/user/draft/2/a.pptx",
+            "until": "1 January 2028",
+            "compare": "https://example.org/local/docmender/compare.php?id=2&item=5",
+            "hascopies": true,
+            "copies": [{"id": 9, "name": "Repetition", "checked": true}],
+            "links": 1
+        },
         "hasleft": true,
         "left": [{"title": "Film or sound without captions", "count": 1, "several": false}],
         "back": "https://example.org/local/docmender/file.php?id=2&item=1",
@@ -45,7 +61,9 @@
 <div class="dcm-check">
     <h3 class="dcm-filename">{{filename}}</h3>
     <p class="dcm-result" role="status">{{#str}}beforeafter, local_docmender, {"before": {{before}}, "after": {{after}}}{{/str}}</p>
-    <p><a class="btn btn-primary" href="{{download}}">{{#str}}downloadcopy, local_docmender, {{size}}{{/str}}</a></p>
+    <p><a class="btn btn-secondary" href="{{download}}">{{#str}}downloadcopy, local_docmender, {{size}}{{/str}}</a></p>
+    <h4>{{#str}}changes, local_docmender{{/str}}</h4>
+    {{> local_docmender/changes }}
     <h4>{{#str}}receipt, local_docmender{{/str}}</h4>
     <ul>
         <li>{{#str}}applied, local_docmender, {{applied}}{{/str}}</li>
@@ -53,6 +71,42 @@
         <li>{{proof}}</li>
         <li>{{#str}}originalkept, local_docmender{{/str}}</li>
     </ul>
+    {{#replace}}
+        <section class="dcm-replace" aria-labelledby="dcm-replace">
+            <h4 id="dcm-replace">{{#str}}replacetitle, local_docmender{{/str}}</h4>
+            <div class="alert alert-warning">
+                <p><strong>{{#str}}replacewarning, local_docmender{{/str}}</strong></p>
+                <p>{{#str}}replacehow, local_docmender, {{until}}{{/str}}</p>
+                <p class="dcm-buttons">
+                    <a class="btn btn-secondary" href="{{original}}">{{#str}}downloadoriginal, local_docmender{{/str}}</a>
+                    {{#compare}}<a class="btn btn-secondary" href="{{compare}}" target="_blank">{{#str}}comparelink, local_docmender{{/str}}</a>{{/compare}}
+                </p>
+                {{^compare}}<p>{{#str}}nopages, local_docmender{{/str}}</p>{{/compare}}
+            </div>
+            <form method="post" action="{{action}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="id" value="{{courseid}}">
+                <input type="hidden" name="item" value="{{itemid}}">
+                {{#links}}<p>{{#str}}linkedplaces, local_docmender, {{links}}{{/str}}</p>{{/links}}
+                {{#hascopies}}
+                    <fieldset>
+                        <legend class="dcm-legend">{{#str}}copiestitle, local_docmender{{/str}}</legend>
+                        {{#copies}}
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="dcm-copy-{{id}}" name="copies[]" value="{{id}}"{{#checked}} checked{{/checked}}>
+                                <label class="form-check-label" for="dcm-copy-{{id}}">{{name}}</label>
+                            </div>
+                        {{/copies}}
+                    </fieldset>
+                {{/hascopies}}
+                <div class="form-check dcm-confirm">
+                    <input type="checkbox" class="form-check-input" id="dcm-confirmed" name="confirmed" value="1" required>
+                    <label class="form-check-label" for="dcm-confirmed">{{#str}}confirmreplace, local_docmender{{/str}}</label>
+                </div>
+                <button type="submit" class="btn btn-primary">{{#str}}replacebutton, local_docmender{{/str}}</button>
+            </form>
+        </section>
+    {{/replace}}
     {{#hasleft}}
         <h4>{{#str}}left, local_docmender{{/str}}</h4>
         <ul>

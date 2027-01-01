@@ -8,6 +8,13 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
 
 - List of all documents in a course with their barriers. Files with the worst barriers that most learners open come first.
 - Scheduled task that checks new and changed files. The same content is checked once for the whole site.
+- Replacing a file in the course by its mended version: list of all changes, pages side by side for PDF files and wherever a
+  document converter of Moodle is set up, a warning to keep an own copy, and a confirmation. Links stay the same.
+- The same file in other activities and courses can be replaced in the same step.
+- The original is stored before anything else happens and can be brought back with one click. Nothing happens when somebody has
+  changed the file in the meantime. A task deletes originals after one year.
+- Long OpenDocument texts are checked ten times faster.
+- Descriptions of pictures are remembered for the other files of a course.
 
 ## [0.1.0] - 2027-01-01
 

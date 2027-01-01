@@ -59,6 +59,21 @@ A pass ends with `OK` and no skipped tests. On Moodle 5.3, PHPUnit mentions anno
 - [ ] TP-37 A file opened by seven learners comes before one that nobody has opened. Fewer than five are shown as "fewer than 5".
 - [ ] TP-38 A teacher who may not edit one activity does not see its file.
 
+### Replacing a file in the course
+
+- [ ] TP-60 Mend a file of the course and replace it. A learner opens it at the old link and gets the new version at once, also in a
+  browser that had opened it before.
+- [ ] TP-61 The button without the tick does nothing. The warning names the day until which the original is kept.
+- [ ] TP-62 Bring the original back. Download it and compare it with your own copy: it is the same byte by byte.
+- [ ] TP-63 Open the page with the warning, then upload another version in the settings of the activity in a second tab. Now replace:
+  the upload of the second tab stays, and a message says why.
+- [ ] TP-64 The same after replacing: upload another version, then try to bring the original back.
+- [ ] TP-65 The same file in two courses: the other course is offered only if you teach there, and is not ticked beforehand.
+- [ ] TP-66 An alias to the file in another folder: the page says how many places change as well.
+- [ ] TP-67 PDF: both versions side by side. Word file without a document converter: the page says that the look was not compared.
+- [ ] TP-68 Delete the activity. The original can still be downloaded, and "Bring the original back" is gone.
+- [ ] TP-69 A learner opens the address of a stored original: refused.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.
