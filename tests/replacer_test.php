@@ -118,7 +118,7 @@ final class replacer_test extends \advanced_testcase {
         global $DB;
         $file = $this->add($this->course);
         $old = $file->get_contenthash();
-        $revision = $DB->get_field('resource', 'revision', []);
+        $revision = $DB->get_field('resource', 'revision', ['course' => $this->course->id]);
         $new = $this->mend($file);
         $sink = $this->redirectEvents();
         [$done, $failed] = decision::carry_out(decision::get((int) $new->get_itemid()), (int) $this->course->id, []);
@@ -128,7 +128,7 @@ final class replacer_test extends \advanced_testcase {
         $this->assertSame($new->get_contenthash(), $now->get_contenthash());
         $this->assertSame($file->get_pathnamehash(), $now->get_pathnamehash());
         $this->assertSame($file->get_filename(), $now->get_filename());
-        $this->assertGreaterThan($revision, $DB->get_field('resource', 'revision', []));
+        $this->assertGreaterThan($revision, $DB->get_field('resource', 'revision', ['course' => $this->course->id]));
         $change = $DB->get_record('local_docmender_change', ['id' => $done[0]]);
         $this->assertSame($old, replacer::original($change)->get_contenthash());
         $this->assertTrue(replacer::may_see($change));

@@ -25,6 +25,10 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
   barriers inside. Files of Pages, Numbers and Keynote get the advice which format to export.
 - A film counts as captioned when a caption file with the same name lies beside it.
 - A file that does not contain what its name says, such as a saved error page called "script.docx", is reported.
+- Overview for a category or the whole site: share of files without barriers over half a year, a goal, what is found most often,
+  and the courses that need help first, with a download as Excel, CSV and other formats. It holds no figures about people.
+- Monthly reminder for teachers, off until an administrator switches it on.
+- Settings for the goal, the note after an upload, the reminder, the time originals are kept and the time for checks.
 - Documents in about 50 languages are recognised, among them Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Hindi, Thai, Greek,
   Russian and most languages of Europe. The language is noted where office programs look for it in each kind of writing, and
   simplified and traditional Chinese are told apart.

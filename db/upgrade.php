@@ -68,5 +68,12 @@ function xmldb_local_docmender_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2027010105, 'local', 'docmender');
     }
 
+    if ($oldversion < 2027010107) {
+        if (!$dbman->table_exists('local_docmender_week')) {
+            $dbman->install_one_table_from_xmldb_file($file, 'local_docmender_week');
+        }
+        upgrade_plugin_savepoint(true, 2027010107, 'local', 'docmender');
+    }
+
     return true;
 }

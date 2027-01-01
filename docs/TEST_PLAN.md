@@ -134,6 +134,24 @@ Write two or three sentences about the same subject in each language, in the pro
 - [ ] TP-128 File names and titles in Arabic stand at the right place on every page, with an English and with an Arabic menu.
 - [ ] TP-129 A text in a language that is not on the list, for example Maltese: no language is proposed, and none is called wrong.
 
+### Overview of a faculty
+
+The figures come from two tasks. Run "Check files for barriers" and then "Count files for the overview".
+
+- [ ] TP-140 As a manager of the whole site: "Reports > Accessibility of files" shows the same number of files as the pages of the courses.
+- [ ] TP-141 As a manager of one category: the overview is in the menu of this category. It counts the categories below it and no others;
+  another number in the address is refused.
+- [ ] TP-142 A teacher opens the address of the overview: refused.
+- [ ] TP-143 A person with the right for the overview, but without "View hidden courses": a hidden course is neither listed nor counted.
+- [ ] TP-144 Mend and replace ten files and run both tasks: the share rises, and the course shows fewer barriers.
+- [ ] TP-145 Order by the smallest share, search for a part of a name with "&", go to the second page: order and search stay.
+- [ ] TP-146 Download as CSV and as Excel with a course named "=1+1" and one named "علم اللغة": both are names, not a result or question marks.
+- [ ] TP-147 Goal 90%, then "No goal": the line in the chart and the sentence appear and disappear.
+- [ ] TP-148 Switch the reminder on and run its task: a teacher with three courses gets one message. Courses that are over, hidden or
+  not yet started are not in it. The teacher switches it off in the message preferences and gets none any more.
+- [ ] TP-149 Delete a course: its figures are gone from all weeks.
+- [ ] TP-150 Overview with 2,000 courses and a year of figures: the page opens within three seconds.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.
