@@ -131,7 +131,8 @@ class inventory {
         foreach (array_chunk($contextids, 1000) as $chunk) {
             [$in, $inparams] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'dcmctx');
             $sql = "SELECT f.id, f.contextid, f.contenthash, f.component, f.filearea, f.filename, f.filesize, f.timemodified,
-                           c.engine, c.state, c.reason, c.format, c.barriers, c.hurdles, c.hints, c.mendable, c.counts
+                           c.id AS checkid, c.engine, c.state, c.reason, c.format,
+                           c.barriers, c.hurdles, c.hints, c.mendable, c.counts
                       FROM {files} f
                  LEFT JOIN {local_docmender_check} c ON c.contenthash = f.contenthash
                      WHERE f.contextid $in AND f.referencefileid IS NULL AND $where

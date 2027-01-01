@@ -33,6 +33,12 @@
         "action": "https://example.org/local/docmender/index.php?id=2",
         "upload": "https://example.org/local/docmender/file.php?id=2",
         "history": "https://example.org/local/docmender/history.php?id=2",
+        "job": "https://example.org/local/docmender/job.php?id=2",
+        "mendable": 12,
+        "kinds": [{"value": "title", "name": "Titles of files", "checked": true}],
+        "unfinished": [{"url": "https://example.org/local/docmender/job.php?id=2&job=3", "name": "Plan", "state": "Waiting"}],
+        "pictures": "https://example.org/local/docmender/pictures.php?id=2",
+        "picturenumber": 4,
         "hasfiles": true,
         "total": 42,
         "withbarriers": 12,
@@ -79,6 +85,9 @@
                 <button type="submit" class="btn btn-secondary btn-sm">{{#str}}checknow, local_docmender{{/str}}</button>
             </form>
         {{/waiting}}
+        {{#unfinished}}
+            <p class="alert alert-info"><a href="{{url}}">{{name}}</a> {{state}}</p>
+        {{/unfinished}}
         {{#hasfirst}}
             <section class="dcm-first" aria-labelledby="dcm-first">
                 <h3 id="dcm-first">{{#str}}startwith, local_docmender{{/str}}</h3>
@@ -94,6 +103,7 @@
     {{/hasfiles}}
     <p class="dcm-buttons">
         <a class="btn btn-secondary" href="{{upload}}">{{#str}}checkown, local_docmender{{/str}}</a>
+        {{#picturenumber}}<a class="btn btn-secondary" href="{{pictures}}">{{#str}}picturesbutton, local_docmender, {{picturenumber}}{{/str}}</a>{{/picturenumber}}
         <a class="btn btn-secondary" href="{{history}}">{{#str}}history, local_docmender{{/str}}</a>
     </p>
     {{#hasfiles}}
@@ -114,9 +124,15 @@
         </form>
         {{^hasrows}}<p>{{#str}}nomatch, local_docmender{{/str}}</p>{{/hasrows}}
         {{#hasrows}}
+            <form method="post" action="{{job}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="action" value="create">
             <ul class="dcm-files">
                 {{#rows}}
                     <li class="dcm-file dcm-{{level}}">
+                        <div class="dcm-pick">
+                            {{#mendable}}<input type="checkbox" class="form-check-input" name="files[]" value="{{id}}" aria-label="{{#str}}choosefile, local_docmender, {{filename}}{{/str}}">{{/mendable}}
+                        </div>
                         <div class="dcm-main">
                             <a class="dcm-filename" href="{{url}}">{{filename}}</a>
                             {{#place}}<span class="dcm-small">{{place}}</span>{{/place}}
@@ -129,6 +145,26 @@
                 {{/rows}}
             </ul>
             {{{paging}}}
+            {{#mendable}}
+                <section class="dcm-mass" aria-labelledby="dcm-mass">
+                    <h3 id="dcm-mass">{{#str}}mass, local_docmender{{/str}}</h3>
+                    <p>{{#str}}massintro, local_docmender{{/str}}</p>
+                    <fieldset>
+                        <legend class="dcm-legend">{{#str}}masskinds, local_docmender{{/str}}</legend>
+                        {{#kinds}}
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="dcm-kind-{{value}}" name="kinds[]" value="{{value}}"{{#checked}} checked{{/checked}}>
+                                <label class="form-check-label" for="dcm-kind-{{value}}">{{name}}</label>
+                            </div>
+                        {{/kinds}}
+                    </fieldset>
+                    <div class="dcm-buttons">
+                        <button type="submit" class="btn btn-primary" name="all" value="0">{{#str}}planchosen, local_docmender{{/str}}</button>
+                        <button type="submit" class="btn btn-secondary" name="all" value="1">{{#str}}planall, local_docmender, {{mendable}}{{/str}}</button>
+                    </div>
+                </section>
+            {{/mendable}}
+            </form>
         {{/hasrows}}
     {{/hasfiles}}
 </div>

@@ -78,6 +78,34 @@ Feature: Mend a file
     And I should see "The original is back in use."
     And I should not see "Bring the original back" in the ".dcm-history" "css_element"
 
+  Scenario: A teacher mends several files at once and takes everything back
+    Given the following "activities" exist:
+      | activity | course | name     | defaultfilename                               | uploaded |
+      | resource | RD     | Course 1 | local/docmender/tests/fixtures/practical.docx | 1        |
+      | resource | RD     | Course 2 | local/docmender/tests/fixtures/practical.docx | 1        |
+    And I log in as "teacher1"
+    And I am on "R & D" course homepage
+    And I navigate to "Docmender" in current page administration
+    And I press "Check now"
+    And I follow "Describe pictures (1)"
+    And the page should meet accessibility standards
+    And I set the field "What does the picture show?" to "Cells under the microscope"
+    And I press "Save descriptions"
+    And I should see "Descriptions saved: 1."
+    And I should see "Files that can take your descriptions: 2"
+    When I press "Make a plan to put them into the files"
+    Then I should see "The plan is ready."
+    And I should see "Description of a picture: Cells under the microscope"
+    And the page should meet accessibility standards
+    And I set the field "I have my own copies of the originals and have read the plan." to "1"
+    And I press "Replace all chosen files"
+    And I should see "All is done."
+    And I should see "Replaced files: 2"
+    And the page should meet accessibility standards
+    And I press "Bring all these originals back"
+    And I should see "The originals are back in the course."
+    And I should see "Originals brought back: 2"
+
   Scenario: A student does not see the page
     Given I log in as "student1"
     When I am on "R & D" course homepage

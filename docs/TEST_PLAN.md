@@ -74,6 +74,20 @@ A pass ends with `OK` and no skipped tests. On Moodle 5.3, PHPUnit mentions anno
 - [ ] TP-68 Delete the activity. The original can still be downloaded, and "Bring the original back" is gone.
 - [ ] TP-69 A learner opens the address of a stored original: refused.
 
+### Many files at once
+
+- [ ] TP-70 Choose twelve files of different kinds and make a plan. Open two of them in the course: nothing has changed yet.
+- [ ] TP-71 Download all originals. The archive holds each file once, also those with the same name.
+- [ ] TP-72 Trial with three files, look at them, then go on with the rest. Take the tick away from two files: they stay as they are.
+- [ ] TP-73 Close the page during the work and come back after cron has run: all is done.
+- [ ] TP-74 Stop the web server during the work for a minute. The page says that the server does not answer, and the work is complete later.
+- [ ] TP-75 Click twice quickly on "Try it with the first 3 files": three files are replaced, none is reported as refused.
+- [ ] TP-76 A colleague uploads another version of one planned file before "Replace all": that file is left alone and named.
+- [ ] TP-77 Bring all originals back. Compare two of them byte by byte with the archive of TP-71.
+- [ ] TP-78 A logo that is in twelve files is shown once. Describe it, make the plan: twelve files are in it.
+- [ ] TP-79 Mark a picture as decoration. In OpenDocument files nothing is offered for it, because the format has no such mark.
+- [ ] TP-80 A second teacher opens the address of the job: it does not exist for them.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.

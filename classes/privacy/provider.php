@@ -40,6 +40,7 @@ class provider implements
     private const TABLES = [
         'local_docmender_change' => ['filename', 'changes', 'timecreated', 'timeundone'],
         'local_docmender_text' => ['description', 'timemodified'],
+        'local_docmender_job' => ['kinds', 'timecreated'],
     ];
 
     #[\Override]

@@ -20,6 +20,8 @@ use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
 use local_docmender\local\checker;
+use local_docmender\local\job;
+use local_docmender\local\picture_list;
 
 /**
  * The files of a course: what to do first, then the whole list.
@@ -81,7 +83,16 @@ class course_files implements renderable, templatable {
             $text = get_string('show_' . $name, 'local_docmender');
             $filters[] = ['value' => $name, 'name' => $text, 'selected' => $name === $this->show];
         }
+        $mendable = array_filter($checked, static fn(\stdClass $file): bool => $file->mendable > 0);
+        $unfinished = array_filter(job::recent((int) $this->course->id), static fn(job $job): bool => $job->is_open());
+        $pictures = new picture_list($this->course, $this->files);
         return [
+            'job' => (new \moodle_url('/local/docmender/job.php', ['id' => $this->course->id]))->out(false),
+            'mendable' => count($mendable),
+            'kinds' => self::kinds(),
+            'unfinished' => array_map(static fn(job $job): array => job_page::link($job), array_values($unfinished)),
+            'pictures' => (new \moodle_url('/local/docmender/pictures.php', ['id' => $this->course->id]))->out(false),
+            'picturenumber' => count($pictures->open()),
             'courseid' => $this->course->id,
             'sesskey' => sesskey(),
             'action' => $url->out(false),
@@ -100,6 +111,19 @@ class course_files implements renderable, templatable {
             'rows' => array_map($this->export_file(...), array_slice($chosen, $this->page * self::PERPAGE, self::PERPAGE)),
             'paging' => $output->paging_bar(count($chosen), $this->page, self::PERPAGE, $filtered),
         ];
+    }
+
+    /**
+     * Kinds of repairs for mass work.
+     *
+     * @return array[]
+     */
+    private static function kinds(): array {
+        return array_map(static fn(string $kind): array => [
+            'value' => $kind,
+            'name' => get_string('kind_' . $kind, 'local_docmender'),
+            'checked' => in_array($kind, job::SAFE, true),
+        ], job::KINDS);
     }
 
     /**
