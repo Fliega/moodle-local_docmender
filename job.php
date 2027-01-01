@@ -66,7 +66,8 @@ if (optional_param('download', false, PARAM_BOOL)) {
     \core\session\manager::write_close();
     core_php_time_limit::raise();
     $name = clean_filename(format_string($course->shortname, true, ['context' => $context, 'escape' => false]));
-    $archive = archive_writer::get_stream_writer($name . '-' . userdate(time(), '%Y%m%d', 99, false) . '.zip', archive_writer::ZIP_WRITER);
+    $name .= '-' . userdate(time(), '%Y%m%d', 99, false) . '.zip';
+    $archive = archive_writer::get_stream_writer($name, archive_writer::ZIP_WRITER);
     foreach ($job->originals() as $path => $file) {
         $archive->add_file_from_stored_file($path, $file);
     }
