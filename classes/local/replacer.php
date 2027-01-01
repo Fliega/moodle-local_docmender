@@ -27,6 +27,9 @@ namespace local_docmender\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class replacer {
+    /** @var int Mended files up to this size are checked right after they have been replaced. */
+    private const CHECKATONCE = 2097152;
+
     /** @var int The mended file is in use. */
     public const REPLACED = 0;
 
@@ -97,6 +100,24 @@ class replacer {
         requests::follow((int) $place->course->id);
         self::trigger(\local_docmender\event\file_replaced::class, $change, $place);
         return (int) $change->id;
+    }
+
+    /**
+     * Checks a file that has just been put in place, so that the list shows at once what is left.
+     *
+     * Called after the change is noted: a check that fails must not cost the way back. Larger files wait for the task.
+     *
+     * @param \stored_file $file The mended file.
+     */
+    public static function look_at(\stored_file $file): void {
+        if ($file->get_filesize() > self::CHECKATONCE) {
+            return;
+        }
+        try {
+            checker::check($file);
+        } catch (\Exception $e) {
+            debugging('The mended file could not be checked: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
     }
 
     /**

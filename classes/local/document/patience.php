@@ -30,14 +30,8 @@ class patience {
     /** @var int Seconds for one file. The largest honest files need less than ten. */
     public const SECONDS = 60;
 
-    /** @var int Asking for the time is not free, so only each of so many calls does it. */
-    private const EACH = 50;
-
     /** @var float Time of the processor at which the work ends. */
     private static float $end = INF;
-
-    /** @var int Calls until now. */
-    private static int $calls = 0;
 
     /**
      * Begins with a new file.
@@ -46,16 +40,15 @@ class patience {
      */
     public static function start(float $seconds = self::SECONDS): void {
         self::$end = self::used() + $seconds;
-        self::$calls = 0;
     }
 
     /**
-     * Called in everything that is repeated for each part of a file.
+     * Called in everything that is repeated for each part of a file. It costs less than a millionth of a second.
      *
      * @throws unreadable_exception When the time is over.
      */
     public static function check(): void {
-        if (++self::$calls % self::EACH === 0 && self::used() > self::$end) {
+        if (self::used() > self::$end) {
             throw new unreadable_exception('toolarge', 'takes too long');
         }
     }

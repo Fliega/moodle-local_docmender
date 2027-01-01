@@ -172,6 +172,7 @@ class pdf_reader {
         $place = 0;
         foreach (array_chunk(array_map('intval', $ranges), 2) as [$first, $number]) {
             for ($i = 0; $i < $number && $place + $length <= strlen($content); $i++, $place += $length) {
+                patience::check();
                 $type = $widths[0] === 0 ? 1 : self::number(substr($content, $place, $widths[0]));
                 $two = self::number(substr($content, $place + $widths[0], $widths[1]));
                 $three = self::number(substr($content, $place + $widths[0] + $widths[1], $widths[2]));
@@ -316,6 +317,7 @@ class pdf_reader {
         $list = preg_split('/\s+/', trim(substr($content, 0, $first)), -1, PREG_SPLIT_NO_EMPTY);
         $objects = [];
         foreach (array_chunk($list, 2) as $pair) {
+            patience::check();
             $from = $first + (int) ($pair[1] ?? PHP_INT_MAX >> 1);
             if ($from < strlen($content)) {
                 $objects[(int) $pair[0]] = substr($content, $from, $this->end($content, $from) - $from);
@@ -391,6 +393,7 @@ class pdf_reader {
         $above = array_fill(0, $columns, 0);
         $plain = '';
         foreach (str_split($content, $columns + 1) as $row) {
+            patience::check();
             if (strlen($row) !== $columns + 1) {
                 break;
             }

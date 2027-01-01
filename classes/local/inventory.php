@@ -189,7 +189,7 @@ class inventory {
         global $DB;
         $groups = $this->groups();
         $cache = \cache::make('local_docmender', 'use');
-        $key = $this->course->id . ($groups === null ? '' : '_g' . implode('_', $groups));
+        $key = $this->course->id . ($groups === null ? '' : '_g' . sha1(implode('_', $groups)));
         $known = $cache->get($key);
         if ($known !== false) {
             return $known;
@@ -250,7 +250,7 @@ class inventory {
         if (!in_array(SEPARATEGROUPS, $modes, true)) {
             return null;
         }
-        $groups = array_map(intval(...), array_keys(groups_get_all_groups($this->course->id, $USER->id)));
+        $groups = array_map(intval(...), array_keys(groups_get_all_groups($this->course->id, $USER->id, 0, 'g.*', false, true)));
         sort($groups);
         return $groups;
     }

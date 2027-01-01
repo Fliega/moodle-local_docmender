@@ -64,6 +64,8 @@ class archive_document implements document {
                 unset($content);
                 $severities = factory::open($path, false)->inspect()->severities();
             } catch (unreadable_exception $e) {
+                // When the time is over, it is over for the whole archive.
+                patience::check();
                 $context = wording::excerpt($name);
                 $report->add(new finding('archiveunread', finding::HINT, '', '', $context));
                 continue;

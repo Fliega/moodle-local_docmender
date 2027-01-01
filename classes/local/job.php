@@ -430,6 +430,7 @@ class job {
             $changes = json_decode($item->preview, true);
             $item->changeid = replacer::replace((int) $item->fileid, $item->contenthash, $new, $changes, (int) $this->row->id);
             $this->settle($item, self::REPLACED, '');
+            replacer::look_at($new);
         } finally {
             $new->delete();
         }

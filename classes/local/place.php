@@ -82,9 +82,14 @@ class place {
      * @return bool
      */
     public function may_edit(): bool {
-        // Somebody whose enrolment is suspended keeps the role, but has no business in the course.
-        $isactive = can_access_course($this->course, null, '', true);
-        if (!$isactive || !has_capability('local/docmender:mend', \context_course::instance($this->course->id))) {
+        $context = \context_course::instance($this->course->id);
+        // Somebody whose enrolment is suspended keeps the role, but has no business in the course. An open door for guests
+        // does not change that.
+        $isactive = is_viewing($context) || is_enrolled($context, null, '', true);
+        if (
+            !$isactive || !can_access_course($this->course, null, '', true)
+            || !has_capability('local/docmender:mend', $context)
+        ) {
             return false;
         }
         if ($this->cm) {

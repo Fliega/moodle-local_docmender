@@ -230,6 +230,10 @@ final class inventory_test extends \advanced_testcase {
         foreach ([$assistant->id, $people[2], $people[3]] as $member) {
             groups_add_member($group->id, $member);
         }
+        // A group that is only there for messages does not open the numbers of its members.
+        $chat = $this->getDataGenerator()->create_group(['courseid' => $course->id, 'participation' => 0]);
+        groups_add_member($chat->id, $assistant->id);
+        groups_add_member($chat->id, $people[4]);
         $learners = array_column((new inventory($course))->files(), 'learners', 'filename');
         $this->assertSame([2, 1], [$learners['Busy.pdf'], $learners['A quiet.docx']]);
         $this->setAdminUser();

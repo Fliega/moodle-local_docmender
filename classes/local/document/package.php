@@ -43,7 +43,14 @@ class package {
     private const MAXTREES = 50331648;
 
     /** @var int Elements and attributes of one file. Each takes about 130 bytes that the memory limit of PHP does not see. */
-    private const MAXNODES = 4000000;
+    private const MAXNODES = 2000000;
+
+    /** @var string First line of an XML file, with the encoding as third group. */
+    private const DECLARATION = '/^(\xEF\xBB\xBF|\xFE\xFF|\xFF\xFE)?<\?xml\s+version\s*=\s*(?:"1\.\d"|\'1\.\d\')'
+        . '(?:\s+encoding\s*=\s*(["\'])([\w.:-]+)\2)?(?:\s+standalone\s*=\s*(?:"\w+"|\'\w+\'))?\s*\?>/';
+
+    /** @var string Element with at least 300 attributes. Real ones have less than a hundred. */
+    private const CROWDED = '/<(?![!?])(?:[^<>"\']*+(?:"[^"<]*+"|\'[^\'<]*+\')){300}/';
 
     /** @var string Ways to write letters in which a document type cannot hide. */
     private const ENCODINGS = '/^(utf-?8|utf-?16([lb]e)?|us-ascii|ascii|iso-8859-\d+|windows-125\d)$/i';
@@ -62,6 +69,9 @@ class package {
 
     /** @var \DOMDocument[] Parsed parts by name. */
     private array $doms = [];
+
+    /** @var int[][] Bytes and nodes of the parsed parts by name. */
+    private array $weights = [];
 
     /** @var bool[] Names of the changed parts. */
     private array $changed = [];
@@ -180,8 +190,9 @@ class package {
     public function dom(string $name): \DOMDocument {
         if (!isset($this->doms[$name])) {
             $xml = $this->content($name);
-            $this->parsed += strlen($xml);
-            $this->nodes += self::count_nodes($xml);
+            $this->weights[$name] = [strlen($xml), self::count_nodes($xml)];
+            $this->parsed += $this->weights[$name][0];
+            $this->nodes += $this->weights[$name][1];
             if ($this->parsed > self::MAXTREES || $this->nodes > self::MAXNODES) {
                 throw new unreadable_exception('toolarge', $name);
             }
@@ -191,13 +202,30 @@ class package {
     }
 
     /**
+     * Lets go of a part that is not needed for now, so that a presentation with many full slides fits into the memory.
+     *
+     * A part that was changed stays.
+     *
+     * @param string $name Name of the part.
+     */
+    public function release(string $name): void {
+        if (isset($this->doms[$name]) && !isset($this->changed[$name])) {
+            $this->parsed -= $this->weights[$name][0];
+            $this->nodes -= $this->weights[$name][1];
+            unset($this->doms[$name]);
+        }
+    }
+
+    /**
      * Number of elements and attributes, a little too high.
      *
      * @param string $xml The text.
      * @return int
      */
     private static function count_nodes(string $xml): int {
-        return substr_count($xml, '<') + substr_count($xml, '="') + substr_count($xml, "='");
+        // In UTF-16 each letter is followed by a zero.
+        $xml = str_replace("\0", '', $xml);
+        return substr_count($xml, '<') + (int) preg_match_all('/=\s*+["\']/', $xml);
     }
 
     /**
@@ -235,14 +263,17 @@ class package {
             throw new unreadable_exception('damaged', 'document type in ' . $name);
         }
         // Letters can also be written so that the search above finds nothing, for example in UTF-7 or in the code of mainframes.
-        $isknown = !preg_match('/^\W*<\?xml[^>]*?encoding\s*=\s*["\']([^"\']*)/i', substr($plain, 0, 300), $match)
-            || preg_match(self::ENCODINGS, $match[1]);
-        if (!$isknown || !preg_match('/^(\xEF\xBB\xBF|\xFE\xFF|\xFF\xFE)?\s*</', $plain)) {
+        // The first line therefore has to look exactly as programs write it, with nothing else in it.
+        $isknown = preg_match('/^(\xEF\xBB\xBF|\xFE\xFF|\xFF\xFE)?\s*<(?!\?xml\s)/', $plain)
+            || (preg_match(self::DECLARATION, $plain, $match) && preg_match(self::ENCODINGS, $match[3] ?? 'utf-8'));
+        if (!$isknown) {
             throw new unreadable_exception('damaged', 'encoding of ' . $name);
         }
-        if (self::count_nodes($xml) > self::MAXNODES) {
+        // Every attribute is compared with all others of its element, which takes minutes for a hundred thousand.
+        if (self::count_nodes($plain) > self::MAXNODES || preg_match(self::CROWDED, $plain) !== 0) {
             throw new unreadable_exception('toolarge', $name);
         }
+        unset($plain);
         $dom = new \DOMDocument();
         $dom->preserveWhiteSpace = true;
         $before = libxml_use_internal_errors(true);
@@ -255,6 +286,10 @@ class package {
         }
         if (!$loaded) {
             throw new unreadable_exception('damaged', $name . ': ' . ($error ? trim($error->message) : 'no XML'));
+        }
+        if ($dom->doctype && $dom->doctype->entities->length > 0) {
+            // The second lock, if a document type was written in a way that the search above does not know.
+            throw new unreadable_exception('damaged', 'entities in ' . $name);
         }
         return $dom;
     }

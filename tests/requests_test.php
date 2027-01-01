@@ -136,6 +136,32 @@ final class requests_test extends \advanced_testcase {
     }
 
     /**
+     * Moodle writes each message into the log of the site. Without a name, the course is not in there.
+     */
+    public function test_log_of_messages(): void {
+        // Inside of a transaction Moodle would keep the messages back.
+        $this->preventResetByRollback();
+        $this->ask($this->ann);
+        $this->ask($this->bob, true);
+        $this->messages();
+        $this->setUser($this->teacher);
+        requests::answer($this->course->id, $this->file->get_pathnamehash(), 'On Monday.');
+        $sink = $this->redirectEvents();
+        foreach (\core\task\manager::get_adhoc_tasks(tell::class) as $task) {
+            $task->execute();
+        }
+        $courses = [];
+        foreach ($sink->get_events() as $event) {
+            if ($event instanceof \core\event\notification_sent) {
+                $courses[$event->relateduserid] = (int) $event->other['courseid'];
+            }
+        }
+        $sink->close();
+        $this->assertSame((int) $this->course->id, $courses[$this->bob->id]);
+        $this->assertSame((int) SITEID, $courses[$this->ann->id]);
+    }
+
+    /**
      * A name is shown only when the learner wants it and the teacher sees the group of the learner.
      */
     public function test_names(): void {

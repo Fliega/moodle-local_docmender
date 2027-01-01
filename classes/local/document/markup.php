@@ -116,6 +116,7 @@ class markup {
         $at = 0;
         $broken = 0;
         while (($at = strpos($this->html, '<', $at)) !== false) {
+            patience::check();
             $end = $this->end_of_special($at);
             // A sign without a letter behind it belongs to the text. Looking for its end would take long in large files.
             $istag = $at < $last && preg_match('~/?[a-zA-Z]~A', $this->html, $match, 0, $at + 1);
@@ -246,6 +247,7 @@ class markup {
      * @return \stdClass|null
      */
     private function closing(\stdClass $tag): ?\stdClass {
+        patience::check();
         // Only the tags behind this one: a page can have ten thousand links.
         for ($i = $tag->number + 1; $i < count($this->tags); $i++) {
             if ($this->tags[$i]->close && $this->tags[$i]->name === $tag->name) {
@@ -397,9 +399,11 @@ class markup {
         $open = [];
         $found = [];
         foreach ($this->tags as $tag) {
+            patience::check();
             if ($tag->name === 'table' && !$tag->close) {
-                foreach ($open as $outer) {
-                    $outer->nested = true;
+                if ($open) {
+                    // Those further out are marked already.
+                    end($open)->nested = true;
                 }
                 $open[] = (object) ['start' => $tag->start, 'rows' => 0, 'cells' => [], 'nested' => (bool) $open,
                     'header' => in_array($this->attribute($tag, 'role'), ['presentation', 'none'], true)];

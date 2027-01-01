@@ -17,6 +17,10 @@
 {{!
     @template local_docmender/job
 
+    @package    local_docmender
+    @copyright  2027 Fliega {@link http://fliega.com}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
     A mass job: progress, plan or result.
 
     Context variables required for this template:
@@ -80,7 +84,7 @@
         {{#isready}}<p>{{#str}}jobtrialdone, local_docmender{{/str}}</p>{{/isready}}
         <ul class="dcm-plain">{{#replaced}}<li><a class="dcm-filename" href="{{url}}"><bdi>{{filename}}</bdi></a></li>{{/replaced}}</ul>
         {{#canundo}}
-            <form method="post" action="{{action}}">
+            <form method="post" action="{{action}}" class="dcm-undo">
                 <input type="hidden" name="sesskey" value="{{sesskey}}">
                 <input type="hidden" name="job" value="{{jobid}}">
                 <input type="hidden" name="action" value="undo">
@@ -112,11 +116,11 @@
                     </li>
                 {{/planned}}
             </ul>
-            <div class="alert alert-warning">
+            <div class="alert alert-warning mt-3">
                 <p><strong>{{#str}}replacewarning, local_docmender{{/str}}</strong></p>
                 <p>{{#str}}masswarning, local_docmender{{/str}}</p>
-                <p><a class="btn btn-secondary" href="{{download}}">{{#str}}downloadoriginals, local_docmender{{/str}}</a></p>
             </div>
+            <p><a class="btn btn-secondary" href="{{download}}">{{#str}}downloadoriginals, local_docmender{{/str}}</a></p>
             <div class="form-check dcm-confirm">
                 <input type="checkbox" class="form-check-input" id="dcm-confirmed" name="confirmed" value="1" required>
                 <label class="form-check-label" for="dcm-confirmed">{{#str}}confirmmass, local_docmender{{/str}}</label>

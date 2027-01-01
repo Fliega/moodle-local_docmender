@@ -1,87 +1,106 @@
-# Docmender
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg"><img src="docs/images/hero-light.svg" width="100%" alt="Docmender. One slide with a drawing of a plant cell and a small table. Before mending, a blind student hears: Slide 7. Graphic. Part, size, nucleus, six. After mending: Slide 7: The plant cell. Picture: plant cell with a thick wall, nucleus and large vacuole. Part: nucleus. Size: 6 micrometres."></picture>
 
-**Makes the documents in a Moodle course accessible.** Docmender is a Moodle accessibility checker that also repairs: it finds pictures
-without alternative text, tables without headers, missing document titles, wrong languages, slides without titles and PDF files without
-tags, asks the few questions only a person can answer, and mends Word, PowerPoint, Excel, OpenDocument and PDF files.
+<p align="center">
+<a href="https://github.com/Fliega/moodle-local_docmender/releases"><img src="docs/images/button-download.svg" width="124" alt="Download"></a>
+<a href="docs/reference.md"><img src="docs/images/button-guide.svg" width="148" alt="Guide"></a>
+<a href="docs/TEST_PLAN.md"><img src="docs/images/button-testplan.svg" width="166" alt="Test plan"></a>
+</p>
 
-Why it matters: a lecturer uploads slides. Most people open them and read. One student uses a screen reader and hears "graphic,
-graphic, slide seven, graphic", in an English voice that reads German words.
+Most students open the slides and read. One of them listens, and hears "graphic, graphic, slide seven, graphic". Docmender finds the
+files in a Moodle course that shut people out, asks the teacher what only a person can know, and mends the files.
 
-> This is an early version (0.1.0, alpha). Try it on a test site first.
+It is an accessibility checker for Word, PowerPoint, Excel, OpenDocument, PDF, web pages, e-books and captions that also repairs.
+Everything happens on your own server. **This is a beta: open a mended file in its program before you put it online.**
 
-## What happens to a file
+<table>
+<tr>
+<td width="33%" valign="top">
 
-1. The page **Docmender** in the menu of your course lists all its documents. Those with the worst barriers that most learners open
-   come first. You choose one, or a file from your computer.
-2. You see what shuts people out, and why. Where the file gives a hint, the answer is filled in already: the title from the first
-   heading, the language from the words, the title of a slide from its highest line.
-3. You answer what is left. A logo that is on fourteen slides is described once.
-4. You get a mended copy and a list of every change. The file you started with stays as it is.
-5. If you like the result, you put it in the place of the old file. Links in the course stay the same.
+### 1. Look
 
-Learners can ask for a better version of a file they cannot use. They do not have to give their name or a reason. Such a file moves to
-the top of the list, and as soon as it is replaced, everybody who asked gets a message.
+The course menu lists all documents. Files that learners have asked for, or that many of them open, are on top.
 
-**Hear it yourself.** "Listen like a screen reader" reads the document aloud the way a blind student gets it: "Picture, no
-description". Play it once before and once after mending.
+</td>
+<td width="33%" valign="top">
 
-For a PDF without tags, Docmender looks for the Word or PowerPoint file it was made from, in all your courses, and tells you how to
-export it again.
+### 2. Answer
 
-**Keep your own copy of the original before you replace a file**, and open the mended one in its program. Docmender stores the
-original too, for one year, and brings it back with one click. If somebody has uploaded another version in the meantime, nothing is
-overwritten, in neither direction.
+"What does this picture show?" A logo on fourteen slides is asked about once. Titles and languages are filled in already.
 
-## What it can do with which file
+</td>
+<td width="33%" valign="top">
 
-| File | It finds | It can mend |
-| --- | --- | --- |
-| Word | title, language, pictures, tables, headings, links | all of these except missing heading styles and left out levels |
-| PowerPoint | titles of slides, pictures, tables, language, title, films without captions | all except captions and double titles |
-| Excel | title, pictures and charts, sheets without a name | title, pictures |
-| OpenDocument text, slides, sheets | title, language, pictures, tables, headings, titles of slides | title, language, pictures, tables |
-| PDF | tags, language, title, scans, bookmarks | language and title |
-| Web page (HTML) | pictures, tables, title, language, headings, links, captions, blocked zoom | pictures, tables, title, language |
-| Electronic book (EPUB) | the same in every chapter | pictures, tables, title, language |
-| Drawing (SVG) | description | description |
-| Text, Markdown, CSV | wrong letters, pictures in Markdown | both |
-| Captions (VTT, SRT) | wrong times, captions that are too fast, wrong letters, format | wrong letters |
-| Film, sound | missing captions or text | nothing, captions have to be written |
-| ZIP archive | the documents inside | nothing, unpack it first |
+### 3. Replace
 
-Documents may be in any of about 50 languages, also in Arabic, Hebrew, Chinese, Japanese, Korean, Hindi or Russian. Docmender hears
-the language from the words or letters and proposes it; a teacher confirms it. Languages that share their letters and most of their
-words, such as Danish and Norwegian, can be mixed up in short texts.
+You see every change first. Links stay the same, and the original comes back with one click for a year.
 
-A PDF without tags cannot be mended safely from outside. Docmender says so and asks for a new export from the original document.
+</td>
+</tr>
+</table>
 
-## Why the copy can be trusted
+![A presentation in Docmender. Two slides have no title and a drawing of a plant cell has no description. Next to the drawing is a field with the question: What does the picture show?](docs/screenshots/2-check.png)
 
-Office files are ZIP archives with many parts. Docmender changes only the parts with a repair, then opens the copy again and compares
-every other part with the original, byte by byte, and the text of the changed parts word by word. PDF files are only extended: all
-original bytes stay where they were. If a comparison fails, the copy is thrown away and you are told.
+**Hear it yourself.** Docmender reads a document aloud the way a blind student gets it. Play it before and after.
 
-Signed files are checked but never changed. Files with a password cannot be read.
+**A whole semester at once.** Plan many files, try it with three, go on with the rest, or take everything back.
 
-## For faculties and administrators
+**Learners can ask.** They name the file that gives them trouble, with or without their own name, and get a message when it is mended.
 
-Under **Reports > Accessibility of files**, and in the menu of a category, stands how many files have no barriers, how this changes
-from week to week, what is found most often, and which courses need help first. It holds no figures about people. A goal, a monthly
-reminder for teachers, the note after an upload and the time originals are kept are in the settings.
+<details>
+<summary><b>What it cannot do.</b> A PDF without tags has to be exported again. Docmender looks for the document it was made from.</summary>
 
-## Limits
+<br>
 
-An automatic check finds missing descriptions, not wrong ones. It does not replace a look at the file, and it is no proof that a file
-meets a law or a standard. Old formats (doc, ppt, xls, rtf) have to be saved in a new format first.
+- It sees that a description is missing, not that it is wrong. No automatic check can promise that a file suits everybody.
+- Colours and contrast are not checked, and scanned pages are recognised but not turned into text.
+- Films without captions are found. Writing the captions is up to you.
+- Signed files are checked but never changed. Files with a password cannot be read.
+- `doc`, `ppt`, `xls` and `rtf` have to be saved in a newer format first.
+- Text that is typed into Moodle itself is not its subject.
 
-## Installation
+[What is checked and mended in which kind of file](docs/reference.md#what-it-can-do-with-which-file)
 
-Moodle 4.5 to 5.3. Put the folder into `local/docmender` (`public/local/docmender` from Moodle 5.1) and open the notifications page.
-Teachers with editing rights and managers can use it, through the capability `local/docmender:mend`. Nothing is sent to another
-server. New files are checked by a scheduled task, each content once, also when it is used in twelve courses. The results contain no
-personal data. Of a replaced file, the plugin stores the original and who replaced it, and for a request of a learner who asked, for which file and why.
+</details>
 
-[Test plan](docs/TEST_PLAN.md) | [Changes](CHANGELOG.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
-| [fliega.com](http://fliega.com)
+<details>
+<summary><b>Can it damage my file?</b> Only the repaired parts change, and the copy is compared with the original before you get it.</summary>
 
-GNU GPL v3 or later. Use at your own risk.
+<br>
+
+A Word file is an archive with many parts. Parts without a repair stay the same byte by byte, and the text is compared word by word.
+A PDF is only extended at its end. If a comparison fails, the copy is thrown away. If a colleague has uploaded a newer version in the
+meantime, nothing is overwritten.
+
+</details>
+
+**Install** (Moodle 4.5 to 5.3; from 5.1 the folder is `public/local/docmender`)
+
+```sh
+git clone https://github.com/Fliega/moodle-local_docmender.git local/docmender
+php admin/cli/upgrade.php
+```
+
+## Quality
+
+<details>
+<summary>Tried with 180 files in one course and a presentation with 203 slides. Mended files were not yet opened in Word, PowerPoint or Acrobat.</summary>
+
+<br>
+
+| What | How much (version 0.9.0) |
+|---|---|
+| Unit tests | 204 tests with 1,120 checks, Moodle 4.5 and 5.3, PostgreSQL, MariaDB and MySQL |
+| Browser tests | 9 scenarios with 169 steps in Chrome, Moodle 4.5 and 5.3, with an automatic accessibility check |
+| Pages looked at | 390 to 1920 pixels wide, light and dark, and with a right-to-left menu |
+| Mass work | a plan for 180 files in 0.6 seconds, replaced in about 2 seconds |
+| Large presentation | 203 slides, 202 pictures, 28 MB: 606 findings before, 5 after |
+| Files made to do harm | hidden entities, parts that contain themselves, tens of thousands of nested tables: refused or read within a minute |
+
+Mended Word, PowerPoint and OpenDocument files were opened with the preview of macOS and looked the same as before. Try it on a test
+site first; the [test plan](docs/TEST_PLAN.md) shows how.
+
+</details>
+
+---
+
+[Reference](docs/reference.md) | [Changes](CHANGELOG.md) | [Help](SUPPORT.md) | [Security](SECURITY.md) | GPL v3 or later, by [Fliega](http://fliega.com), no warranty

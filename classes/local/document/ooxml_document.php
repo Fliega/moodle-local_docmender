@@ -125,6 +125,7 @@ abstract class ooxml_document extends zip_document {
      */
     protected function related(string $part, string $type): string {
         foreach ($this->relations($part) as $relation) {
+            patience::check();
             if (str_ends_with($relation['type'], $type) && $this->package->has($relation['target'])) {
                 return $relation['target'];
             }
@@ -319,6 +320,7 @@ abstract class ooxml_document extends zip_document {
     protected static function words(\DOMXPath $xpath, string $query, ?\DOMNode $context = null, string $glue = ''): string {
         $words = [];
         foreach ($xpath->query($query, $context) as $node) {
+            patience::check();
             $words[] = $node->textContent;
         }
         return implode($glue, $words);
