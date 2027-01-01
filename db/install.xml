@@ -157,5 +157,26 @@
         <INDEX NAME="pathnamehash" UNIQUE="false" FIELDS="pathnamehash"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="local_docmender_week" COMMENT="Figures of a course for each week">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="week" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Monday of the week as time stamp"/>
+        <FIELD NAME="files" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="checked" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="clean" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Files without barriers"/>
+        <FIELD NAME="barriers" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="mendable" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Files that can be mended here"/>
+        <FIELD NAME="kinds" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Number of findings by kind, JSON"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="courseweek" UNIQUE="true" FIELDS="courseid, week"/>
+        <INDEX NAME="week" UNIQUE="false" FIELDS="week"/>
+      </INDEXES>
+    </TABLE>
   </TABLES>
 </XMLDB>

@@ -35,6 +35,14 @@ $capabilities = [
         ],
         'clonepermissionsfrom' => 'moodle/course:manageactivities',
     ],
+    // See the figures of all courses in a category or on the site.
+    'local/docmender:viewoverview' => [
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_COURSECAT,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
     // Ask for a better version of a file.
     'local/docmender:request' => [
         'riskbitmask' => RISK_SPAM,

@@ -29,6 +29,10 @@ $messageproviders = [
     'request' => [
         'capability' => 'local/docmender:mend',
     ],
+    // Monthly reminder, when the site has switched it on.
+    'remind' => [
+        'capability' => 'local/docmender:mend',
+    ],
     // What has become of a request.
     'answer' => [
         'capability' => 'local/docmender:request',

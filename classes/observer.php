@@ -28,7 +28,7 @@ use local_docmender\local\upload_note;
 class observer {
     /** @var string[] Tables with the number of a course. */
     private const TABLES = ['local_docmender_text', 'local_docmender_change', 'local_docmender_job',
-        'local_docmender_request'];
+        'local_docmender_request', 'local_docmender_week'];
 
     /**
      * Deletes what belongs to a deleted course. Moodle deletes its files.

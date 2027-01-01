@@ -31,6 +31,17 @@ $tasks = [
         'hour' => '*',
     ],
     [
+        'classname' => \local_docmender\task\count_files::class,
+        'minute' => 'R',
+        'hour' => '4',
+    ],
+    [
+        'classname' => \local_docmender\task\remind::class,
+        'minute' => 'R',
+        'hour' => '7',
+        'day' => '2',
+    ],
+    [
         'classname' => \local_docmender\task\clean_up::class,
         'minute' => 'R',
         'hour' => '3',

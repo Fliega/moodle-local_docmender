@@ -151,3 +151,24 @@ Feature: Mend a file
     Given I log in as "student1"
     When I am on "R & D" course homepage
     Then I should not see "Docmender"
+
+  Scenario: A manager sees the state of all courses and sets a goal
+    Given the following "activities" exist:
+      | activity | course | name      | defaultfilename                                | uploaded |
+      | resource | RD     | Lab rules | local/docmender/tests/fixtures/practical.docx  | 1        |
+    And I log in as "admin"
+    And I navigate to "Plugins > Local plugins > Docmender" in site administration
+    And I set the field "Goal" to "90%"
+    And I press "Save changes"
+    And I navigate to "Reports > Accessibility of files" in site administration
+    And I should see "There are no figures yet."
+    And I run the scheduled task "\local_docmender\task\check_files"
+    And I run the scheduled task "\local_docmender\task\count_files"
+    When I reload the page
+    Then I should see "Courses that have reached the goal of 90%: 0 of"
+    And I should see "R & D"
+    And I should see "Picture without description"
+    And the page should meet accessibility standards
+    And I set the field "Name of the course" to "nothing like this"
+    And I press "Apply"
+    And I should see "No course fits."

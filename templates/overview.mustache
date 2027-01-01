@@ -1,0 +1,134 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/overview
+
+    State of all files in a category or on the site.
+
+    Context variables required for this template:
+    * hasfigures - whether something was counted
+    * categories - categories below, with name and url
+    * summary, goal - sentences
+    * chart - chart of Moodle, HTML
+    * kinds - what is missing most often, with name, number and courses
+    * action, category, orders, search - filter
+    * hasrows, rows, paging - courses
+    * download - form of Moodle, HTML
+    * updated - when it was counted
+
+    Example context (json):
+    {
+        "hasfigures": true,
+        "categories": [{"name": "Biology", "url": "https://example.org/local/docmender/overview.php?category=4"}],
+        "summary": "61% of the files have no barriers (3,239 of 5,310 in 214 courses).",
+        "goal": "37 of 214 courses have reached the goal of 80%.",
+        "chart": "",
+        "kinds": [{"name": "Picture without description", "number": "4,120", "courses": "180"}],
+        "action": "https://example.org/local/docmender/overview.php",
+        "category": 4,
+        "orders": [{"value": "barriers", "name": "Most barriers", "selected": true}],
+        "search": "",
+        "hasrows": true,
+        "rows": [{
+            "name": "Cell Biology",
+            "category": "Biology",
+            "url": "https://example.org/local/docmender/index.php?id=2",
+            "hidden": false,
+            "files": "31",
+            "share": "29%",
+            "isreached": false,
+            "barriers": "84",
+            "change": "−12",
+            "changetext": "12 fewer than four weeks ago"
+        }],
+        "paging": "",
+        "download": "",
+        "updated": "Counted in the week of 4 January 2027."
+    }
+}}
+<div class="dcm-overview">
+    {{^hasfigures}}<p>{{#str}}nofigures, local_docmender{{/str}}</p>{{/hasfigures}}
+    {{#hasfigures}}
+        <p class="dcm-result">{{summary}}</p>
+        {{#goal}}<p>{{goal}}</p>{{/goal}}
+        {{#chart}}<div class="dcm-chart">{{{chart}}}</div>{{/chart}}
+        <section class="dcm-first" aria-labelledby="dcm-kinds">
+            <h3 id="dcm-kinds">{{#str}}mostoften, local_docmender{{/str}}</h3>
+            {{^kinds}}<p>{{#str}}nothingfound, local_docmender{{/str}}</p>{{/kinds}}
+            <ul class="dcm-kinds">
+                {{#kinds}}<li>{{name}}: <strong>{{number}}</strong> <span class="dcm-small">{{#str}}incourses, local_docmender, {{courses}}{{/str}}</span></li>{{/kinds}}
+            </ul>
+        </section>
+    {{/hasfigures}}
+    {{#categories.0}}
+        <nav aria-labelledby="dcm-categories">
+            <h3 id="dcm-categories">{{#str}}categories, core{{/str}}</h3>
+            <ul class="dcm-links">
+                {{#categories}}<li><a href="{{url}}">{{name}}</a></li>{{/categories}}
+            </ul>
+        </nav>
+    {{/categories.0}}
+    {{#hasfigures}}
+        <h3>{{#str}}courses, core{{/str}}</h3>
+        <form method="get" action="{{action}}" class="dcm-filter">
+            {{#category}}<input type="hidden" name="category" value="{{category}}">{{/category}}
+            <div>
+                <label for="dcm-order">{{#str}}order, local_docmender{{/str}}</label>
+                <select class="form-select" id="dcm-order" name="order">
+                    {{#orders}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/orders}}
+                </select>
+            </div>
+            <div>
+                <label for="dcm-search">{{#str}}searchcourse, local_docmender{{/str}}</label>
+                <input type="search" class="form-control" id="dcm-search" name="search" value="{{search}}" maxlength="100" dir="auto">
+            </div>
+            <button type="submit" class="btn btn-secondary">{{#str}}apply, local_docmender{{/str}}</button>
+        </form>
+        {{^hasrows}}<p>{{#str}}nocourse, local_docmender{{/str}}</p>{{/hasrows}}
+        {{#hasrows}}
+            <div class="dcm-scroll" tabindex="0" role="region" aria-label="{{#str}}courses, core{{/str}}">
+                <table class="table dcm-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}column_course, local_docmender{{/str}}</th>
+                            <th scope="col" class="dcm-number">{{#str}}column_share, local_docmender{{/str}}</th>
+                            <th scope="col" class="dcm-number">{{#str}}column_barriers, local_docmender{{/str}}</th>
+                            <th scope="col" class="dcm-number">{{#str}}column_files, local_docmender{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#rows}}
+                            <tr>
+                                <th scope="row">
+                                    {{#url}}<a href="{{url}}"><bdi>{{name}}</bdi></a>{{/url}}{{^url}}<bdi>{{name}}</bdi>{{/url}}
+                                    <span class="dcm-small">{{category}}{{#hidden}}. {{#str}}hiddencourse, local_docmender{{/str}}{{/hidden}}</span>
+                                </th>
+                                <td class="dcm-number">{{share}}{{^share}}{{#str}}show_waiting, local_docmender{{/str}}{{/share}}
+                                    {{#isreached}}<span class="dcm-small">{{#str}}goalreached, local_docmender{{/str}}</span>{{/isreached}}</td>
+                                <td class="dcm-number">{{barriers}}{{#change}}<span class="dcm-small"><span aria-hidden="true">{{change}}</span><span class="visually-hidden">{{changetext}}</span></span>{{/change}}</td>
+                                <td class="dcm-number">{{files}}</td>
+                            </tr>
+                        {{/rows}}
+                    </tbody>
+                </table>
+            </div>
+            {{{paging}}}
+            {{{download}}}
+        {{/hasrows}}
+        <p class="dcm-small">{{updated}} {{#str}}changenote, local_docmender{{/str}} {{#str}}overviewnote, local_docmender{{/str}}</p>
+    {{/hasfigures}}
+</div>

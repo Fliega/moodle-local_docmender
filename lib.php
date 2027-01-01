@@ -53,6 +53,25 @@ function local_docmender_extend_navigation_course(navigation_node $navigation, s
 }
 
 /**
+ * Adds the overview to the menu of a category.
+ *
+ * @param navigation_node $navigation Menu of the category.
+ * @param context_coursecat $context Context of the category.
+ */
+function local_docmender_extend_navigation_category_settings(navigation_node $navigation, context_coursecat $context): void {
+    if (has_capability('local/docmender:viewoverview', $context)) {
+        $navigation->add(
+            get_string('overview', 'local_docmender'),
+            new moodle_url('/local/docmender/overview.php', ['category' => $context->instanceid]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'local_docmender_overview',
+            new pix_icon('i/report', '')
+        );
+    }
+}
+
+/**
  * Serves the originals of replaced files.
  *
  * @param stdClass $course The course.
