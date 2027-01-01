@@ -98,7 +98,7 @@
                 <p>{{#str}}startwithwhy, local_docmender{{/str}}</p>
                 <ol>
                     {{#first}}
-                        <li><a class="dcm-filename" href="{{url}}">{{filename}}</a>
+                        <li><a class="dcm-filename" href="{{url}}"><bdi>{{filename}}</bdi></a>
                             <span class="dcm-small">{{#place}}{{place}}. {{/place}}{{#learners}}{{learners}}. {{/learners}}{{#asked}}{{#str}}askednumber, local_docmender, {{asked}}{{/str}} {{/asked}}{{details}}</span></li>
                     {{/first}}
                 </ol>
@@ -139,7 +139,7 @@
                             {{#mendable}}<input type="checkbox" class="form-check-input" name="files[]" value="{{id}}" aria-label="{{#str}}choosefile, local_docmender, {{filename}}{{/str}}">{{/mendable}}
                         </div>
                         <div class="dcm-main">
-                            <a class="dcm-filename" href="{{url}}">{{filename}}</a>
+                            <a class="dcm-filename" href="{{url}}"><bdi>{{filename}}</bdi></a>
                             {{#place}}<span class="dcm-small">{{place}}</span>{{/place}}
                             {{#hidden}}<span class="dcm-small">{{#str}}hiddenplace, local_docmender{{/str}}</span>{{/hidden}}
                             {{#learners}}<span class="dcm-small">{{learners}}</span>{{/learners}}

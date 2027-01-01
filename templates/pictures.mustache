@@ -76,9 +76,9 @@
                 <div class="dcm-question">
                     {{#thumbnail}}<img class="dcm-picture" src="{{thumbnail}}" alt="{{#str}}thisone, local_docmender{{/str}}">{{/thumbnail}}
                     <div class="dcm-answer">
-                        <p class="dcm-context" id="dcm-context-{{number}}">{{files}}{{#context}} <span class="dcm-place text-body-secondary">{{context}}</span>{{/context}}</p>
+                        <p class="dcm-context" id="dcm-context-{{number}}"><bdi>{{files}}</bdi>{{#context}} <span class="dcm-place text-body-secondary"><bdi>{{context}}</bdi></span>{{/context}}</p>
                         <label for="dcm-text-{{number}}">{{#str}}ask_picture, local_docmender{{/str}}</label>
-                        <input type="text" class="form-control" id="dcm-text-{{number}}" name="text[{{hash}}]" value="{{value}}"
+                        <input type="text" dir="auto" class="form-control" id="dcm-text-{{number}}" name="text[{{hash}}]" value="{{value}}"
                             maxlength="{{maxlength}}" aria-describedby="dcm-context-{{number}}" autocomplete="off">
                         <div class="form-check">
                             <input type="checkbox" class="form-check-input" id="dcm-decorative-{{number}}" name="decorative[{{hash}}]"

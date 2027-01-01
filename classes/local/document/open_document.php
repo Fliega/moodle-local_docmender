@@ -47,6 +47,13 @@ class open_document extends zip_document {
     /** @var string Frames with a picture or an embedded object such as a chart. */
     private const DRAWINGS = '/descendant::draw:frame[draw:image or draw:object][not(ancestor::presentation:notes)]';
 
+    /** @var string[][] Attributes with the language and the country, by kind of writing. */
+    private const SLOTS = [
+        'latin' => ['fo:language', 'fo:country'],
+        'asian' => ['style:language-asian', 'style:country-asian'],
+        'complex' => ['style:language-complex', 'style:country-complex'],
+    ];
+
     /** @var string Tables in texts with more than one row and column. */
     private const TABLES = '/office:document-content/office:body/office:text/descendant::table:table'
         . '[count(.//table:table-row) > 1][count(.//table:table-row[1]/table:table-cell) > 1][not(.//table:table)]';
@@ -71,7 +78,7 @@ class open_document extends zip_document {
         }
         self::check_title($report, $this->title(), $suggestion);
         if ($report->format !== 'sheet') {
-            self::check_language($report, $this->noted_language(), $text);
+            self::check_language($report, $this->noted_language(language::detect($text)), $text);
         }
         foreach ($xpath->query(self::DRAWINGS) as $index => $frame) {
             $this->check_frame($report, $xpath, $frame, $index);
@@ -147,17 +154,19 @@ class open_document extends zip_document {
     /**
      * Language of the default style.
      *
+     * @param string $heard Language of the words. There is one place for each of three kinds of writing.
      * @return string
      * @throws unreadable_exception
      */
-    private function noted_language(): string {
-        $query = '/descendant::office:styles/style:default-style/style:text-properties[@fo:language][@fo:language != "none"]';
+    private function noted_language(string $heard): string {
+        [$language, $country] = self::SLOTS[language::kind($heard)];
+        $query = "/descendant::office:styles/style:default-style/style:text-properties[@$language != 'none']";
         $style = $this->package->has('styles.xml') ? self::first($this->query('styles.xml'), $query) : null;
         if (!$style) {
             return '';
         }
-        $country = $style->getAttributeNS(self::NS['fo'], 'country');
-        return $style->getAttributeNS(self::NS['fo'], 'language') . ($country === '' || $country === 'none' ? '' : '-' . $country);
+        $country = $style->getAttribute($country);
+        return $style->getAttribute($language) . ($country === '' || $country === 'none' ? '' : '-' . $country);
     }
 
     /**
@@ -181,7 +190,7 @@ class open_document extends zip_document {
             }
             $last = $level;
         }
-        $words = (int) preg_match_all('/[\p{L}\p{N}]+/u', $text);
+        $words = wording::count_words($text);
         if ($headings->length === 0 && $words > 600) {
             $report->add(new finding('noheadings', finding::BARRIER));
         }
@@ -312,8 +321,10 @@ class open_document extends zip_document {
         $styles = $xpath->query('/descendant::office:styles/style:default-style[style:text-properties]');
         foreach ($styles as $style) {
             $properties = self::first($xpath, 'style:text-properties', $style);
-            $properties->setAttributeNS(self::NS['fo'], 'fo:language', language::base($tag));
-            $properties->setAttributeNS(self::NS['fo'], 'fo:country', strtoupper(preg_replace('/^[a-z]+-?/', '', $tag)) ?: 'none');
+            foreach ([language::base($tag), language::country($tag) ?: 'none'] as $number => $value) {
+                $name = self::SLOTS[language::kind($tag)][$number];
+                $properties->setAttributeNS(self::NS[strtok($name, ':')], $name, $value);
+            }
         }
         if ($styles->length > 0) {
             $this->package->touch('styles.xml');

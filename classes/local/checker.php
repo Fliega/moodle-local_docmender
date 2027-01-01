@@ -32,7 +32,7 @@ use local_docmender\local\document\unreadable_exception;
  */
 class checker {
     /** @var int Raise it when rules change, then all files are checked again. */
-    public const ENGINE = 2;
+    public const ENGINE = 3;
 
     /** @var int The check was started. When it stays like this, the process has ended in the middle. */
     public const STARTED = 0;

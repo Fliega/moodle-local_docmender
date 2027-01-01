@@ -43,11 +43,11 @@
         <img class="dcm-picture" src="{{thumbnail}}" alt="{{#str}}thisone, local_docmender{{/str}}">
     {{/thumbnail}}
     <div class="dcm-answer">
-        <p class="dcm-context" id="dcm-context-{{number}}">{{context}}
+        <p class="dcm-context" id="dcm-context-{{number}}"><bdi>{{context}}</bdi>
             {{#place}}<span class="dcm-place text-body-secondary">{{place}}</span>{{/place}}</p>
         {{#istext}}
             <label for="dcm-text-{{number}}">{{label}}</label>
-            <input type="text" class="form-control" id="dcm-text-{{number}}" name="text[{{number}}]" value="{{value}}"
+            <input type="text" dir="auto" class="form-control" id="dcm-text-{{number}}" name="text[{{number}}]" value="{{value}}"
                 maxlength="{{maxlength}}" aria-describedby="dcm-context-{{number}}" autocomplete="off">
             {{#decoration}}
                 <div class="form-check">

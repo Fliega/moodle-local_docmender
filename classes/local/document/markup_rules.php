@@ -45,7 +45,7 @@ class markup_rules {
         /** @var string Name of the page. */
         private readonly string $part
     ) {
-        $this->words = (int) preg_match_all('/[\p{L}\p{N}]+/u', $markup->all_text());
+        $this->words = wording::count_words($markup->all_text());
         $this->headings = count($markup->tags('h1', 'h2', 'h3', 'h4', 'h5', 'h6'));
     }
 
@@ -70,6 +70,9 @@ class markup_rules {
             ));
         }
         $this->check_headings($report);
+        if (language::is_rtl(language::detect($this->markup->sample())) && !$this->markup->has_direction()) {
+            $report->add(new finding('nodirection', finding::HURDLE));
+        }
         foreach ($this->markup->tags('a') as $link) {
             $text = $this->markup->attribute($link, 'href') === null ? '' : $this->markup->text($link);
             $named = trim((string) $this->markup->attribute($link, 'aria-label')) !== '';

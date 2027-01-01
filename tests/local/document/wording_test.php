@@ -49,7 +49,7 @@ final class wording_test extends \basic_testcase {
                 . 'wordt verwacht.'],
             ['', 'Mitochondrium Ribosom Zellkern 1 2 3'],
             ['', ''],
-            ['', '細胞は顕微鏡で観察されます。'],
+            ['ja', '細胞は顕微鏡で観察されます。'],
         ];
     }
 
@@ -70,7 +70,7 @@ final class wording_test extends \basic_testcase {
     public function test_tag(): void {
         $this->assertSame('de-DE', language::tag('de'));
         $this->assertSame('de-CH', language::tag('de_CH'));
-        $this->assertSame('tr', language::tag('tr'));
+        $this->assertSame('tr-TR', language::tag('tr'));
         $this->assertSame('zh-Hant-TW', language::tag('zh-Hant-TW'));
         foreach (['', 'german', 'de-', 'x"y', 'de-de', '<b>'] as $wrong) {
             $this->assertSame('', language::tag($wrong));

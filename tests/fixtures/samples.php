@@ -338,6 +338,28 @@ class samples {
     }
 
     /**
+     * One of the other samples with other words in all its paragraphs.
+     *
+     * @param string $path Full path of the new file.
+     * @param string $kind Kind of sample.
+     * @param string $text The words.
+     */
+    public static function translated(string $path, string $kind, string $text): void {
+        self::$kind($path);
+        $zip = new \ZipArchive();
+        $zip->open($path);
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if (preg_match('~(document|slide\d+|content)\.xml$~', $name)) {
+                $xml = $zip->getFromName($name);
+                $new = preg_replace('~(<(?:w:t|a:t|text:p|text:h)\b[^>/]*>)[^<]+~', '${1}' . $text, $xml);
+                $zip->addFromString($name, $new);
+            }
+        }
+        $zip->close();
+    }
+
+    /**
      * A page of HTML: no title, no language, a picture without description, a table without headings, a link "hier".
      *
      * @param string $path Full path of the new file.

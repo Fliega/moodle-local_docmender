@@ -78,7 +78,7 @@
     {{#hasreplaced}}
         <h3>{{#str}}jobreplaced, local_docmender, {{replacednumber}}{{/str}}</h3>
         {{#isready}}<p>{{#str}}jobtrialdone, local_docmender{{/str}}</p>{{/isready}}
-        <ul class="dcm-plain">{{#replaced}}<li><a class="dcm-filename" href="{{url}}">{{filename}}</a></li>{{/replaced}}</ul>
+        <ul class="dcm-plain">{{#replaced}}<li><a class="dcm-filename" href="{{url}}"><bdi>{{filename}}</bdi></a></li>{{/replaced}}</ul>
         {{#canundo}}
             <form method="post" action="{{action}}">
                 <input type="hidden" name="sesskey" value="{{sesskey}}">
@@ -90,7 +90,7 @@
     {{/hasreplaced}}
     {{#hasrefused}}
         <h3>{{#str}}jobrefused, local_docmender, {{refusednumber}}{{/str}}</h3>
-        <ul class="dcm-plain">{{#refused}}<li><a class="dcm-filename" href="{{url}}">{{filename}}</a> <span class="dcm-small">{{reason}}</span></li>{{/refused}}</ul>
+        <ul class="dcm-plain">{{#refused}}<li><a class="dcm-filename" href="{{url}}"><bdi>{{filename}}</bdi></a> <span class="dcm-small">{{reason}}</span></li>{{/refused}}</ul>
     {{/hasrefused}}
     {{#hasplanned}}
         <h3>{{#str}}jobplan, local_docmender, {{plannednumber}}{{/str}}</h3>
@@ -104,7 +104,7 @@
                         <div class="dcm-pick">
                             <input type="checkbox" class="form-check-input" id="dcm-item-{{id}}" name="items[]" value="{{id}}" checked>
                         </div>
-                        <div class="dcm-main"><label class="dcm-filename" for="dcm-item-{{id}}">{{filename}}</label></div>
+                        <div class="dcm-main"><label class="dcm-filename" for="dcm-item-{{id}}"><bdi>{{filename}}</bdi></label></div>
                         <div class="dcm-state">
                             {{> local_docmender/changes }}
                             {{#more}}<p class="dcm-small">{{#str}}morechanges, local_docmender, {{more}}{{/str}}</p>{{/more}}

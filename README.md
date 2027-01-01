@@ -43,6 +43,10 @@ overwritten, in neither direction.
 | Film, sound | missing captions or text | nothing, captions have to be written |
 | ZIP archive | the documents inside | nothing, unpack it first |
 
+Documents may be in any of about 50 languages, also in Arabic, Hebrew, Chinese, Japanese, Korean, Hindi or Russian. Docmender hears
+the language from the words or letters and proposes it; a teacher confirms it. Languages that share their letters and most of their
+words, such as Danish and Norwegian, can be mixed up in short texts.
+
 A PDF without tags cannot be mended safely from outside. Docmender says so and asks for a new export from the original document.
 
 ## Why the copy can be trusted

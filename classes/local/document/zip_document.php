@@ -276,10 +276,11 @@ abstract class zip_document implements document {
      */
     public static function check_language(report $report, string $noted, string $text): void {
         $heard = language::detect($text);
+        $tag = $heard === '' ? '' : language::suggest($text);
         if (trim($noted) === '') {
-            $report->add(new finding('nolanguage', finding::BARRIER, repair::LANGUAGE, '', '', language::tag($heard)));
-        } else if ($heard !== '' && language::base($noted) !== $heard) {
-            $report->add(new finding('wronglanguage', finding::BARRIER, repair::LANGUAGE, '', $noted, language::tag($heard)));
+            $report->add(new finding('nolanguage', finding::BARRIER, repair::LANGUAGE, '', '', $tag));
+        } else if ($heard !== '' && !language::fits($noted, $heard)) {
+            $report->add(new finding('wronglanguage', finding::BARRIER, repair::LANGUAGE, '', $noted, $tag));
         }
     }
 }

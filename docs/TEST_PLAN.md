@@ -118,6 +118,22 @@ A pass ends with `OK` and no skipped tests. On Moodle 5.3, PHPUnit mentions anno
 - [ ] TP-109 A guest and a teacher do not find the page in the menu. Its address is refused.
 - [ ] TP-110 Upload a file with barriers to a folder: the note names it. Save the folder again without changes: no second note.
 
+### Languages
+
+Write two or three sentences about the same subject in each language, in the program itself and not copied from a web page.
+
+- [ ] TP-120 A Word text in Arabic that was written on an English computer: Arabic is proposed. After mending, the screen reader uses an
+  Arabic voice, and the spelling check of Word is set to Arabic.
+- [ ] TP-121 The same with Chinese, once simplified and once traditional. The list offers both, and the right one is chosen.
+- [ ] TP-122 A German text with a long quotation in French: German is proposed, and the quotation keeps its mark as French.
+- [ ] TP-123 A Japanese presentation with the title 細胞: two signs are a full title and are not reported.
+- [ ] TP-124 Links with the text 点击这里, اضغط هنا and здесь in a Word text: all three are reported.
+- [ ] TP-125 A Russian text file from an old computer (Windows-1251): the line shown is readable, and so is the converted file.
+- [ ] TP-126 Chinese captions in GB18030: Moodle shows signs without meaning before the conversion, and the right text after it.
+- [ ] TP-127 A web page in Hebrew without `dir="rtl"`: the missing direction is reported. With it, nothing is.
+- [ ] TP-128 File names and titles in Arabic stand at the right place on every page, with an English and with an Arabic menu.
+- [ ] TP-129 A text in a language that is not on the list, for example Maltese: no language is proposed, and none is called wrong.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.

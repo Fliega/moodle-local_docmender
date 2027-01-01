@@ -172,7 +172,7 @@ class findings implements renderable, templatable {
                 $item += ['islevel' => true, 'options' => self::levels((int) $finding->suggestion)];
                 break;
             case repair::LANGUAGE:
-                $item += ['islanguage' => true, 'options' => self::languages(language::base($finding->suggestion))];
+                $item += ['islanguage' => true, 'options' => self::languages($finding->suggestion)];
                 break;
             default:
                 $item += ['istext' => true];
@@ -237,9 +237,16 @@ class findings implements renderable, templatable {
      */
     private static function languages(string $selected): array {
         $options = [['value' => '', 'name' => get_string('leave', 'local_docmender'), 'selected' => $selected === '']];
+        $base = language::base($selected);
         foreach (get_string_manager()->get_list_of_languages() as $code => $name) {
-            if (language::tag((string) $code) !== '') {
-                $options[] = ['value' => $code, 'name' => $name, 'selected' => (string) $code === $selected];
+            if ((string) $code === 'zh') {
+                // Two ways of writing, and voices of their own.
+                foreach (['zh-CN' => 'chinesenew', 'zh-TW' => 'chineseold'] as $tag => $key) {
+                    $text = get_string($key, 'local_docmender', $name);
+                    $options[] = ['value' => $tag, 'name' => $text, 'selected' => $tag === $selected];
+                }
+            } else if (language::tag((string) $code) !== '') {
+                $options[] = ['value' => $code, 'name' => $name, 'selected' => (string) $code === $base];
             }
         }
         return $options;
