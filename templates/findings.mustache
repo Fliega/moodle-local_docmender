@@ -1,0 +1,99 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/findings
+
+    The result of a check, with a question for each finding that can be mended.
+
+    Context variables required for this template:
+    * filename, facts - Name of the file and figures about it.
+    * action, again, sesskey, courseid, itemid, hash - Values for the form and the links.
+    * clean, signed, canmend - State of the file.
+    * groups - Findings by kind, each with its items.
+
+    Example context (json):
+    {
+        "filename": "Lab course.pptx",
+        "facts": "24 slides, 12 pictures",
+        "action": "https://example.org/local/docmender/index.php",
+        "again": "https://example.org/local/docmender/index.php?id=2",
+        "sesskey": "abc",
+        "courseid": 2,
+        "itemid": 5,
+        "hash": "da39a3ee",
+        "clean": false,
+        "signed": false,
+        "canmend": true,
+        "groups": [{
+            "code": "picturenoalt",
+            "title": "Picture without description",
+            "why": "People who cannot see it only learn that there is a picture.",
+            "level": "barrier",
+            "levelname": "Barrier",
+            "count": 2,
+            "several": true,
+            "hasitems": true,
+            "more": "",
+            "items": [{
+                "number": 0,
+                "context": "Picture 9",
+                "place": "Slides 2, 3",
+                "label": "What does the picture show?",
+                "value": "",
+                "maxlength": 1000,
+                "istext": true,
+                "decoration": true,
+                "thumbnail": ""
+            }]
+        }]
+    }
+}}
+<div class="dcm-check">
+    <h3 class="dcm-filename">{{filename}}</h3>
+    {{#facts}}<p class="text-body-secondary">{{facts}}</p>{{/facts}}
+    {{#clean}}
+        <div class="alert alert-success" role="status">{{#str}}clean, local_docmender{{/str}}</div>
+    {{/clean}}
+    {{#signed}}
+        <div class="alert alert-warning">{{#str}}unreadable_signed, local_docmender{{/str}}</div>
+    {{/signed}}
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="id" value="{{courseid}}">
+        <input type="hidden" name="item" value="{{itemid}}">
+        <input type="hidden" name="hash" value="{{hash}}">
+        <input type="hidden" name="action" value="mend">
+        {{#groups}}
+            <section class="dcm-group dcm-{{level}}" aria-labelledby="dcm-title-{{code}}">
+                <h4 id="dcm-title-{{code}}">{{title}}{{#several}} <span class="dcm-count">({{count}})</span>{{/several}}</h4>
+                <p><strong class="dcm-level">{{levelname}}.</strong> {{why}}</p>
+                {{#hasitems}}
+                    <ul class="dcm-items">
+                        {{#items}}
+                            <li>{{> local_docmender/question }}</li>
+                        {{/items}}
+                    </ul>
+                {{/hasitems}}
+                {{#more}}<p class="text-body-secondary">{{more}}</p>{{/more}}
+            </section>
+        {{/groups}}
+        {{#canmend}}
+            <button type="submit" class="btn btn-primary">{{#str}}mend, local_docmender{{/str}}</button>
+        {{/canmend}}
+        <a class="btn btn-secondary" href="{{again}}">{{#str}}otherfile, local_docmender{{/str}}</a>
+    </form>
+</div>

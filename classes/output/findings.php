@@ -1,0 +1,241 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace local_docmender\output;
+
+use core\output\renderable;
+use core\output\renderer_base;
+use core\output\templatable;
+use local_docmender\local\document\finding;
+use local_docmender\local\document\language;
+use local_docmender\local\document\repair;
+use local_docmender\local\thumbnail;
+use local_docmender\local\workbench;
+
+/**
+ * The result of a check, with a question for each finding that can be mended.
+ *
+ * @package    local_docmender
+ * @copyright  2027 Fliega {@link http://fliega.com}
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class findings implements renderable, templatable {
+    /** @var int Pictures that are shown. The rest is named only, so that the page stays light. */
+    private const MAXPICTURES = 80;
+
+    /** @var int Pictures shown until now. */
+    private int $pictures = 0;
+
+    /**
+     * Constructor.
+     *
+     * @param workbench $workbench The checked file.
+     * @param int $courseid The course.
+     * @param int $itemid Number of the draft area.
+     */
+    public function __construct(
+        /** @var workbench The checked file. */
+        private readonly workbench $workbench,
+        /** @var int The course. */
+        private readonly int $courseid,
+        /** @var int Number of the draft area. */
+        private readonly int $itemid
+    ) {
+    }
+
+    #[\Override]
+    public function export_for_template(renderer_base $output): array {
+        $report = $this->workbench->report;
+        $questions = [];
+        foreach ($this->workbench->questions() as $number => $findings) {
+            $questions[$findings[0]->code][$number] = $findings;
+        }
+        $groups = [];
+        $repairable = false;
+        foreach ($questions as $code => $list) {
+            $groups[] = $this->export_group($code, $list, $report->counts()[$code]);
+            $repairable = $repairable || reset($list)[0]->repair !== '';
+        }
+        return [
+            'filename' => $this->workbench->file->get_filename(),
+            'facts' => self::export_facts($report->facts()),
+            'action' => (new \moodle_url('/local/docmender/index.php'))->out(false),
+            'again' => (new \moodle_url('/local/docmender/index.php', ['id' => $this->courseid]))->out(false),
+            'sesskey' => sesskey(),
+            'courseid' => $this->courseid,
+            'itemid' => $this->itemid,
+            'hash' => $this->workbench->file->get_contenthash(),
+            'clean' => !$groups,
+            'signed' => $report->signed && $groups,
+            'canmend' => $repairable && !$report->signed,
+            'groups' => $groups,
+        ];
+    }
+
+    /**
+     * Figures about the file as short texts, for example "12 pictures".
+     *
+     * @param array $facts Figures by name.
+     * @return string
+     */
+    private static function export_facts(array $facts): string {
+        $texts = [];
+        foreach ($facts as $name => $value) {
+            $texts[] = get_string('fact_' . $name, 'local_docmender', $value);
+        }
+        return implode(', ', $texts);
+    }
+
+    /**
+     * All findings of one kind.
+     *
+     * @param string $code Kind of finding.
+     * @param array[] $list Findings by number of the question.
+     * @param int $total Number of all findings of this kind.
+     * @return array
+     */
+    private function export_group(string $code, array $list, int $total): array {
+        $first = reset($list)[0];
+        $level = [finding::BARRIER => 'barrier', finding::HURDLE => 'hurdle', finding::HINT => 'hint'][$first->severity];
+        $items = [];
+        $shown = 0;
+        foreach ($list as $number => $findings) {
+            $shown += count($findings);
+            $items[] = $this->export_item($number, $findings);
+        }
+        $items = array_values(array_filter($items));
+        return [
+            'code' => $code,
+            'title' => get_string('finding_' . $code, 'local_docmender'),
+            'why' => get_string('finding_' . $code . '_why', 'local_docmender'),
+            'level' => $level,
+            'levelname' => get_string('level_' . $level, 'local_docmender'),
+            'count' => $total,
+            'several' => $total > 1,
+            'items' => $items,
+            'hasitems' => (bool) $items,
+            'more' => $total > $shown ? get_string('morefindings', 'local_docmender', $total - $shown) : '',
+        ];
+    }
+
+    /**
+     * One question, or one place when there is nothing to answer.
+     *
+     * @param int $number Number of the question.
+     * @param finding[] $findings The findings it stands for.
+     * @return array|null Nothing when there is neither a place nor a question.
+     */
+    private function export_item(int $number, array $findings): ?array {
+        $finding = $findings[0];
+        $place = $this->place($findings);
+        if ($finding->repair === '' || $this->workbench->report->signed) {
+            $known = ['number' => $number, 'context' => $finding->context, 'place' => $place];
+            return $finding->context === '' && $place === '' ? null : $known;
+        }
+        $noted = $finding->repair === repair::LANGUAGE && $finding->context !== '';
+        $item = [
+            'number' => $number,
+            'context' => $noted ? get_string('noted', 'local_docmender', $finding->context) : $finding->context,
+            'place' => $place,
+            'value' => $finding->suggestion,
+            'label' => get_string('ask_' . $finding->repair, 'local_docmender'),
+            'maxlength' => repair::MAXLENGTH,
+        ];
+        switch ($finding->repair) {
+            case repair::PICTURE:
+                $item += ['istext' => true, 'decoration' => $this->workbench->report->decoration];
+                $item += ['thumbnail' => $this->thumbnail($finding->picture)];
+                break;
+            case repair::TABLEHEADER:
+                $item += ['ismark' => true];
+                break;
+            case repair::HEADING:
+                $item += ['islevel' => true, 'options' => self::levels((int) $finding->suggestion)];
+                break;
+            case repair::LANGUAGE:
+                $item += ['islanguage' => true, 'options' => self::languages(language::base($finding->suggestion))];
+                break;
+            default:
+                $item += ['istext' => true];
+        }
+        return $item;
+    }
+
+    /**
+     * Where the findings are: numbers of slides or sheets, and how often a picture occurs.
+     *
+     * @param finding[] $findings The findings.
+     * @return string
+     */
+    private function place(array $findings): string {
+        $positions = array_unique(array_filter(array_map(static fn(finding $finding): int => $finding->position, $findings)));
+        $format = $this->workbench->report->format;
+        $parts = [];
+        if ($positions && in_array($format, ['slides', 'sheet'], true)) {
+            sort($positions);
+            $parts[] = get_string('place_' . $format, 'local_docmender', implode(', ', $positions));
+        }
+        if (count($findings) > 1) {
+            $parts[] = get_string('copies', 'local_docmender', count($findings));
+        }
+        return implode(', ', $parts);
+    }
+
+    /**
+     * Small copy of a picture.
+     *
+     * @param string $name Name of the part.
+     * @return string Address, or empty.
+     */
+    private function thumbnail(string $name): string {
+        if ($name === '' || $this->pictures >= self::MAXPICTURES) {
+            return '';
+        }
+        $this->pictures++;
+        return thumbnail::address($this->workbench->picture($name));
+    }
+
+    /**
+     * Options for the level of a heading.
+     *
+     * @param int $selected The suggested one.
+     * @return array[]
+     */
+    private static function levels(int $selected): array {
+        $options = [['value' => 0, 'name' => get_string('noheading', 'local_docmender'), 'selected' => false]];
+        for ($level = 1; $level <= 6; $level++) {
+            $name = get_string('headinglevel', 'local_docmender', $level);
+            $options[] = ['value' => $level, 'name' => $name, 'selected' => $level === $selected];
+        }
+        return $options;
+    }
+
+    /**
+     * Options for the language.
+     *
+     * @param string $selected The suggested one.
+     * @return array[]
+     */
+    private static function languages(string $selected): array {
+        $options = [['value' => '', 'name' => get_string('leave', 'local_docmender'), 'selected' => $selected === '']];
+        foreach (get_string_manager()->get_list_of_languages() as $code => $name) {
+            if (language::tag((string) $code) !== '') {
+                $options[] = ['value' => $code, 'name' => $name, 'selected' => (string) $code === $selected];
+            }
+        }
+        return $options;
+    }
+}

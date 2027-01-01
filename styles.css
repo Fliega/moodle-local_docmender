@@ -1,0 +1,60 @@
+.dcm-check {
+    max-width: 60rem;
+}
+
+.dcm-filename {
+    overflow-wrap: anywhere;
+}
+
+.dcm-group {
+    margin-bottom: 2rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 4px solid var(--bs-border-color, #dee2e6);
+}
+
+.dcm-group.dcm-barrier {
+    border-inline-start-color: var(--bs-danger, #ca3120);
+}
+
+.dcm-group.dcm-hurdle {
+    border-inline-start-color: var(--bs-warning, #f0ad4e);
+}
+
+.dcm-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dcm-question {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.dcm-picture {
+    max-width: 10rem;
+    max-height: 8rem;
+    align-self: flex-start;
+    background-color: #fff;
+}
+
+.dcm-answer {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.dcm-context {
+    margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.dcm-answer .form-check {
+    margin-top: 0.5rem;
+}
+
+.dcm-result {
+    font-size: 1.25rem;
+}

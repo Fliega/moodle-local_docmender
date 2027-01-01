@@ -1,0 +1,64 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/mended
+
+    The mended copy with its receipt.
+
+    Context variables required for this template:
+    * filename, download, size - The new file.
+    * before, after - Number of findings in the original and in the copy.
+    * applied, skipped, proof - The receipt.
+    * left, hasleft - What a person has to do in the original program.
+    * back, again - Links.
+
+    Example context (json):
+    {
+        "filename": "Lab course (mended).pptx",
+        "download": "https://example.org/draftfile.php/5/user/draft/1/a.pptx",
+        "size": "1.2 MB",
+        "before": 14,
+        "after": 1,
+        "applied": 13,
+        "skipped": 0,
+        "proof": "51 parts of the file are the same byte by byte.",
+        "hasleft": true,
+        "left": [{"title": "Film or sound without captions", "count": 1, "several": false}],
+        "back": "https://example.org/local/docmender/index.php?id=2&item=1",
+        "again": "https://example.org/local/docmender/index.php?id=2"
+    }
+}}
+<div class="dcm-check">
+    <h3 class="dcm-filename">{{filename}}</h3>
+    <p class="dcm-result" role="status">{{#str}}beforeafter, local_docmender, {"before": {{before}}, "after": {{after}}}{{/str}}</p>
+    <p><a class="btn btn-primary" href="{{download}}">{{#str}}downloadcopy, local_docmender, {{size}}{{/str}}</a></p>
+    <h4>{{#str}}receipt, local_docmender{{/str}}</h4>
+    <ul>
+        <li>{{#str}}applied, local_docmender, {{applied}}{{/str}}</li>
+        {{#skipped}}<li>{{#str}}skipped, local_docmender, {{skipped}}{{/str}}</li>{{/skipped}}
+        <li>{{proof}}</li>
+        <li>{{#str}}originalkept, local_docmender{{/str}}</li>
+    </ul>
+    {{#hasleft}}
+        <h4>{{#str}}left, local_docmender{{/str}}</h4>
+        <ul>
+            {{#left}}<li>{{title}}{{#several}} ({{count}}){{/several}}</li>{{/left}}
+        </ul>
+        <p><a href="{{back}}">{{#str}}goon, local_docmender{{/str}}</a></p>
+    {{/hasleft}}
+    <p><a class="btn btn-secondary" href="{{again}}">{{#str}}otherfile, local_docmender{{/str}}</a></p>
+</div>

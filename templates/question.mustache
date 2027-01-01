@@ -1,0 +1,80 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/question
+
+    One finding: its place, and the field for the answer if there is one.
+
+    Context variables required for this template:
+    * context, place - Words from the file and where it is.
+    * number, label, value, maxlength - The field.
+    * istext, ismark, islevel, islanguage - Kind of field, at most one is true.
+    * decoration, thumbnail - Only for pictures.
+    * options - Only for lists.
+
+    Example context (json):
+    {
+        "number": 3,
+        "context": "Evaluation and report",
+        "place": "",
+        "label": "Level of the heading",
+        "value": "2",
+        "maxlength": 1000,
+        "islevel": true,
+        "options": [{"value": 2, "name": "Level 2", "selected": true}]
+    }
+}}
+<div class="dcm-question">
+    {{#thumbnail}}
+        <img class="dcm-picture" src="{{thumbnail}}" alt="{{#str}}thisone, local_docmender{{/str}}">
+    {{/thumbnail}}
+    <div class="dcm-answer">
+        <p class="dcm-context" id="dcm-context-{{number}}">{{context}}
+            {{#place}}<span class="dcm-place text-body-secondary">{{place}}</span>{{/place}}</p>
+        {{#istext}}
+            <label for="dcm-text-{{number}}">{{label}}</label>
+            <input type="text" class="form-control" id="dcm-text-{{number}}" name="text[{{number}}]" value="{{value}}"
+                maxlength="{{maxlength}}" aria-describedby="dcm-context-{{number}}" autocomplete="off">
+            {{#decoration}}
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="dcm-decorative-{{number}}" name="decorative[{{number}}]"
+                        value="1" aria-describedby="dcm-context-{{number}}">
+                    <label class="form-check-label" for="dcm-decorative-{{number}}">{{#str}}decorative, local_docmender{{/str}}</label>
+                </div>
+            {{/decoration}}
+        {{/istext}}
+        {{#ismark}}
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="dcm-mark-{{number}}" name="mark[{{number}}]" value="1" checked
+                    aria-describedby="dcm-context-{{number}}">
+                <label class="form-check-label" for="dcm-mark-{{number}}">{{label}}</label>
+            </div>
+        {{/ismark}}
+        {{#islevel}}
+            <label for="dcm-level-{{number}}">{{label}}</label>
+            <select class="form-select" id="dcm-level-{{number}}" name="level[{{number}}]" aria-describedby="dcm-context-{{number}}">
+                {{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/options}}
+            </select>
+        {{/islevel}}
+        {{#islanguage}}
+            <label for="dcm-text-{{number}}">{{label}}</label>
+            <select class="form-select" id="dcm-text-{{number}}" name="text[{{number}}]" aria-describedby="dcm-context-{{number}}">
+                {{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/options}}
+            </select>
+        {{/islanguage}}
+    </div>
+</div>
