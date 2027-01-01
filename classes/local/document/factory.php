@@ -40,6 +40,7 @@ class factory {
      * @throws unreadable_exception
      */
     public static function open_stored(\stored_file $file, string $path): document {
+        patience::start();
         $extension = strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION));
         if (!in_array($extension, self::MEDIA, true)) {
             $file->copy_content_to($path);
@@ -70,7 +71,10 @@ class factory {
      * @throws unreadable_exception
      */
     public static function open(string $path, bool $archives = true): document {
-        patience::start();
+        if ($archives) {
+            // A file inside of an archive shares the time of the archive.
+            patience::start();
+        }
         $start = (string) file_get_contents($path, false, null, 0, 4096);
         if (str_contains(substr($start, 0, 1024), '%PDF-')) {
             return new pdf_document($path);

@@ -41,8 +41,9 @@ class sheet_document extends ooxml_document {
                 $report->add(new finding('sheetname', finding::HINT, '', '', wording::excerpt($name), '', $index + 1));
             }
             $part = $this->relations($main)[$sheet->getAttributeNS(self::NS['r'], 'id')]['target'] ?? '';
-            $drawing = $part === '' ? '' : $this->related($part, '/drawing');
-            // Each drawing belongs to one sheet. A file can claim something else, a thousand times.
+            // Each sheet and each drawing occurs once. A file can claim something else, a thousand times.
+            $drawing = $part === '' || isset($seen[$part]) ? '' : $this->related($part, '/drawing');
+            $seen[$part] = true;
             if ($drawing !== '' && !isset($seen[$drawing])) {
                 $seen[$drawing] = true;
                 $pictures += $this->check_pictures($report, $drawing, $index + 1);

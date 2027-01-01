@@ -2,7 +2,9 @@
 
 All notable changes to this plugin are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.9.0] - 2027-01-01
+
+First public beta.
 
 ### Added
 
@@ -35,7 +37,9 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
   may change files, with the steps for a new export.
 - A note when a newer file with nearly the same name is in the course.
 - Descriptions of pictures are part of the backup of a course and of its copies.
-- Files that are built to keep a server busy are refused after a minute at most, and before they fill the memory.
+- Files that are built to keep a server busy are refused after a minute at most, and before they fill the memory. An archive has one
+  minute for all files in it.
+- A mended file is checked at once, so the list shows what is left.
 - Requests without a name are not written to the log. Requests go when somebody leaves the course, and after two years.
 - Documents in about 50 languages are recognised, among them Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Hindi, Thai, Greek,
   Russian and most languages of Europe. The language is noted where office programs look for it in each kind of writing, and

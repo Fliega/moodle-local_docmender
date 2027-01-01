@@ -16,6 +16,7 @@
 
 namespace local_docmender;
 
+use local_docmender\local\checker;
 use local_docmender\local\decision;
 use local_docmender\local\memory;
 use local_docmender\local\place;
@@ -208,6 +209,9 @@ final class replacer_test extends \advanced_testcase {
         $this->assertNull(decision::get((int) $new->get_itemid()));
         $this->setAdminUser();
         $id = replacer::replace((int) $file->get_id(), $file->get_contenthash(), $new, $decision['changes']);
+        // The mended file is checked at once, so the list does not call it unknown.
+        replacer::look_at($new);
+        $this->assertSame(checker::CHECKED, (int) checker::get($new->get_contenthash())->state);
         $change = $DB->get_record('local_docmender_change', ['id' => $id]);
         $this->setUser($this->getDataGenerator()->create_and_enrol($this->course, 'student'));
         $this->assertFalse(replacer::may_see($change));
@@ -218,6 +222,7 @@ final class replacer_test extends \advanced_testcase {
      * A teacher whose enrolment is suspended keeps the role, but changes nothing any more.
      */
     public function test_suspended(): void {
+        global $DB;
         $second = $this->getDataGenerator()->create_course();
         $this->getDataGenerator()->enrol_user($this->teacher->id, $second->id, 'editingteacher');
         $file = $this->add($this->course);
@@ -229,6 +234,11 @@ final class replacer_test extends \advanced_testcase {
         get_fast_modinfo(0, 0, true);
         $this->assertFalse(place::of($copy)->may_edit());
         $this->assertSame([], place::of($file)->copies());
+        // A course that is open for guests lets the person in, but not to work there.
+        $guest = $DB->get_record('enrol', ['courseid' => $second->id, 'enrol' => 'guest'], '*', MUST_EXIST);
+        enrol_get_plugin('guest')->update_status($guest, ENROL_INSTANCE_ENABLED);
+        $this->assertTrue(can_access_course($second, null, '', true));
+        $this->assertFalse(place::of($copy)->may_edit());
         $this->setAdminUser();
         $this->assertTrue(place::of($copy)->may_edit());
     }

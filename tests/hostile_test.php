@@ -124,6 +124,59 @@ final class hostile_test extends \advanced_testcase {
         $this->assertSame('damaged', self::refusal('<?xml version="1.0" encoding="UTF-7"?>+ADwAIQ-DOCTYPE a><a/>'));
         $this->assertSame('damaged', self::refusal("\x4C\x6F\xA7\x94\x93\x6E"));
         $this->assertSame('damaged', self::refusal('<!DOCTYPE a [<!ENTITY b "c">]><a>&b;</a>'));
-        $this->assertSame('toolarge', self::refusal('<a>' . str_repeat('<b/>', 4000001) . '</a>'));
+        $padded = '<?xml version="1.0"' . str_repeat(' ', 300) . 'encoding="UTF-7"?>';
+        $this->assertSame('damaged', self::refusal($padded . '+ADwAIQ-DOCTYPE a [+ADwAIQ-ENTITY b "c">]><a>&b;</a>'));
+        $this->assertSame('damaged', self::refusal('<?xml version="encoding=\'UTF-8\'" encoding="UTF-7"?><a/>'));
+        $this->assertSame('damaged', self::refusal('<?xml version="1.0" encoding="UTF-8"'));
+        $many = static fn(int $number): string => '<a ' . implode(' ', array_map(fn($i) => "b$i = '>'", range(1, $number))) . '/>';
+        $this->assertSame('', self::refusal($many(200)));
+        $this->assertSame('toolarge', self::refusal($many(400)));
+        $this->assertSame('toolarge', self::refusal('<a>' . str_repeat('<b/>', 2000001) . '</a>'));
+    }
+
+    /**
+     * Ten thousand properties of one drawing, tables in tables, and ten thousand sheets that are the same one.
+     */
+    public function test_repeated(): void {
+        $path = make_request_directory() . '/file';
+        samples::word($path);
+        $zip = new \ZipArchive();
+        $zip->open($path);
+        $body = '<w:body><w:p>' . str_repeat('<wp:docPr/>', 20000) . '<pic:pic/></w:p>';
+        $content = str_replace('<w:body>', $body, $zip->getFromName('word/document.xml'));
+        $zip->addFromString('word/document.xml', $content);
+        $zip->close();
+        $start = microtime(true);
+        $pictures = factory::open($path)->inspect()->facts()['pictures'];
+        $this->assertSame(5, $pictures);
+        file_put_contents($path, '<html><body>' . str_repeat('<table>', 60000));
+        $this->assertSame('web', factory::open($path)->inspect()->format);
+        $this->assertLessThan(5, microtime(true) - $start);
+    }
+
+    /**
+     * Files in an archive share one time, and a picture does not inherit the time of the file before it.
+     */
+    public function test_shared_time(): void {
+        $this->resetAfterTest();
+        $path = make_request_directory() . '/file';
+        samples::word($path);
+        $content = file_get_contents($path);
+        $archive = make_request_directory() . '/archive';
+        samples::archive($archive, ['a.docx' => $content, 'b.docx' => $content]);
+        $document = factory::open($archive);
+        patience::start(-1);
+        $picture = get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'local_docmender',
+            'filearea' => 'test',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'photo.png',
+        ], samples::png());
+        $this->assertNotEmpty(factory::open_stored($picture, $path)->inspect()->format);
+        patience::start(-1);
+        $this->expectExceptionMessage('takes too long');
+        $document->inspect();
     }
 }

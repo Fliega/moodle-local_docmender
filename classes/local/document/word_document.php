@@ -28,8 +28,10 @@ class word_document extends ooxml_document implements readable {
     private const LONGTEXT = 600;
 
     /** @var string Drawings that show something, without text boxes and without the copy for old programs. */
-    private const DRAWINGS = '/descendant::wp:docPr[not(ancestor::mc:Fallback)]'
-        . '[..//pic:pic or ..//c:chart or ..//dgm:relIds]';
+    private const DRAWINGS = '/descendant::wp:docPr[not(ancestor::mc:Fallback)]';
+
+    /** @var string What makes a drawing a picture, looked for inside of it. */
+    private const SHOWN = 'boolean(.//pic:pic or .//c:chart or .//dgm:relIds)';
 
     /** @var string Pictures in the format of Word 2003 and older. */
     private const OLDPICTURES = '/descendant::v:shape[v:imagedata][not(ancestor::mc:Fallback)]';
@@ -76,7 +78,7 @@ class word_document extends ooxml_document implements readable {
         $this->check_tables($report, $xpath, $main);
         $this->check_links($report, $xpath, $main);
         $report->set_fact('words', wording::count_words($text));
-        $pictures = $xpath->query(self::DRAWINGS)->length + $xpath->query(self::OLDPICTURES)->length;
+        $pictures = count(self::drawings($xpath)) + $xpath->query(self::OLDPICTURES)->length;
         $report->set_fact('pictures', $pictures);
         $report->set_fact('tables', $xpath->query(self::TABLES)->length);
         return $report;
@@ -103,7 +105,7 @@ class word_document extends ooxml_document implements readable {
                 $words = self::words($xpath, './/w:t[not(ancestor::mc:Fallback)]', $block);
                 $more = $reading->add($level > 0 ? reading::HEADING : reading::TEXT, $words, $level);
             }
-            foreach ($xpath->query('.' . self::DRAWINGS, $block) as $properties) {
+            foreach (self::drawings($xpath, $block) as $properties) {
                 if ($more && !self::is_decorative($xpath, $properties)) {
                     $more = $reading->add(reading::PICTURE, $properties->getAttribute('descr'));
                 }
@@ -115,6 +117,32 @@ class word_document extends ooxml_document implements readable {
                 return;
             }
         }
+    }
+
+    /**
+     * Properties of all drawings that show something, in the order of the document.
+     *
+     * @param \DOMXPath $xpath XPath of the part.
+     * @param \DOMElement|null $block Only inside of this element.
+     * @return \DOMElement[]
+     * @throws unreadable_exception
+     */
+    private static function drawings(\DOMXPath $xpath, ?\DOMElement $block = null): array {
+        $found = [];
+        // A drawing has its properties once. A file can claim that there are ten thousand.
+        $known = new \SplObjectStorage();
+        foreach ($xpath->query(($block ? '.' : '') . self::DRAWINGS, $block) as $properties) {
+            patience::check();
+            $drawing = $properties->parentNode;
+            if (isset($known[$drawing])) {
+                continue;
+            }
+            $known[$drawing] = true;
+            if ($xpath->evaluate(self::SHOWN, $drawing)) {
+                $found[] = $properties;
+            }
+        }
+        return $found;
     }
 
     /**
@@ -369,7 +397,7 @@ class word_document extends ooxml_document implements readable {
      */
     private function check_pictures(report $report, string $part): void {
         $xpath = $this->query($part);
-        foreach ($xpath->query(self::DRAWINGS) as $index => $properties) {
+        foreach (self::drawings($xpath) as $index => $properties) {
             if (!self::is_decorative($xpath, $properties)) {
                 $image = $this->image_of($xpath, $part, $properties->parentNode);
                 $alt = $properties->getAttribute('descr');
@@ -539,7 +567,7 @@ class word_document extends ooxml_document implements readable {
             return false;
         }
         $xpath = $this->query($part);
-        $node = $xpath->query($old ? self::OLDPICTURES : self::DRAWINGS)->item($number);
+        $node = $old ? $xpath->query(self::OLDPICTURES)->item($number) : (self::drawings($xpath)[$number] ?? null);
         if (!$node) {
             return false;
         }

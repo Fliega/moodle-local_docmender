@@ -59,6 +59,7 @@ class slides_document extends ooxml_document implements readable {
             }
             $figures['pictures'] += $xpath->query(self::DRAWINGS)->length;
             $figures['tables'] += $xpath->query(self::TABLES)->length;
+            $this->package->release($part);
         }
         self::check_double_titles($report, $titles);
         self::check_title($report, $this->title(), (string) ($titles[1] ?? ''));
@@ -89,6 +90,7 @@ class slides_document extends ooxml_document implements readable {
                     return;
                 }
             }
+            $this->package->release($part);
         }
     }
 

@@ -139,7 +139,8 @@ class tell extends \core\task\adhoc_task {
         $message->name = $name;
         $message->userfrom = \core_user::get_noreply_user();
         $message->userto = $user;
-        $message->courseid = $course->id;
+        // Moodle notes each message in the log of the site. For a request without a name, the course is left out there.
+        $message->courseid = $request->named || $name === 'request' ? $course->id : SITEID;
         $message->notification = 1;
         $message->subject = get_string($text . '_subject', 'local_docmender', $details);
         $message->fullmessage = get_string($text, 'local_docmender', $details);

@@ -80,6 +80,7 @@ class decision {
                 $failed[] = $other->name() . ': ' . $e->getMessage();
             }
         }
+        replacer::look_at($decision['file']);
         return [$done, $failed];
     }
 

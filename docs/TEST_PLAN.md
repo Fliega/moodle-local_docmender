@@ -194,16 +194,26 @@ The figures come from two tasks. Run "Check files for barriers" and then "Count 
 - [ ] TP-181 Ask for a file without a name, then read the live log as a manager: nothing tells who asked.
 - [ ] TP-182 Unenrol a learner with an open request: the request is gone.
 - [ ] TP-183 `vendor/bin/phpunit --filter hostile_test`: files built to keep the server busy are refused within seconds.
+- [ ] TP-184 Open course B of TP-180 for guests without a password. The suspended teacher can look at the course, but still not mend
+  its files.
+- [ ] TP-185 Two learners ask, one with and one without a name, and get an answer. The log of the site names the course only in the line
+  for the learner with the name.
+- [ ] TP-186 Put photos and a presentation with 200 slides into one course and run the check task: no photo is called too large.
+- [ ] TP-187 A teacher who sees only the own groups is also in a group for messages: its members are not counted.
 
 ### Surroundings
 
-- [ ] TP-50 Width of a phone (390 pixels), dark mode, right-to-left language, keyboard only, screen reader.
+- [ ] TP-50 Width of a phone (390 pixels), dark mode, right-to-left language, keyboard only, screen reader. In Moodle 5.3 each person
+  chooses dark mode in the user menu, the setting of the browser is not enough.
+- [ ] TP-52 After replacing a file, the list shows at once what is left, not "Not checked yet".
 - [ ] TP-51 A text of 300 pages and a presentation with 200 pictures: the page answers within half a minute.
 
 ## Measured figures
 
 | What | Result | Version, date |
 | --- | --- | --- |
+| Presentation, 203 slides, 202 pictures, 28 MB | check below 1 second, 606 findings before and 5 after | 0.9.0, 2027-01-01, same computer, PHP 8.3 |
+| Plan for 180 files of one course | 0.6 seconds, replaced in about 2 seconds | 0.9.0, 2027-01-01, same computer |
 | Word text with 266,000 words | 3.3 seconds | 0.1.0, 2027-01-01, Apple laptop, PHP 8.4 |
 | Word text with 499,000 words | 6.8 seconds, 279 MB | 0.1.0, 2027-01-01, same computer |
 
