@@ -70,7 +70,7 @@ class job {
     public const SAFE = [repair::TITLE, repair::LANGUAGE, repair::SLIDETITLE, repair::PICTURE];
 
     /** @var string[] All kinds that need no answer for each single place. */
-    public const KINDS = [...self::SAFE, repair::TABLEHEADER, repair::HEADING];
+    public const KINDS = [...self::SAFE, repair::TABLEHEADER, repair::HEADING, repair::ENCODING];
 
     /** @var int Most files of one job. */
     public const MAXFILES = 1000;

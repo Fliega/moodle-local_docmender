@@ -172,8 +172,7 @@ class picture_list {
             $document = null;
             try {
                 $path = make_request_directory() . '/file';
-                $file->copy_content_to($path);
-                $document = factory::open($path);
+                $document = factory::open_stored($file, $path);
             } catch (unreadable_exception | \file_exception $e) {
                 debugging('No preview of file ' . $fileid, DEBUG_DEVELOPER);
             }

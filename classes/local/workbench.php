@@ -62,8 +62,7 @@ class workbench {
         \core_php_time_limit::raise(300);
         raise_memory_limit(MEMORY_EXTRA);
         $this->path = make_request_directory() . '/original';
-        $file->copy_content_to($this->path);
-        $this->document = factory::open($this->path);
+        $this->document = factory::open_stored($file, $this->path);
         $this->report = $this->document->inspect();
     }
 
@@ -172,7 +171,8 @@ class workbench {
             if (!in_array($finding->repair, $kinds, true)) {
                 continue;
             }
-            $value = $finding->repair === repair::TABLEHEADER ? '1' : $this->suggestion($finding);
+            $ismark = in_array($finding->repair, [repair::TABLEHEADER, repair::ENCODING], true);
+            $value = $ismark ? '1' : $this->suggestion($finding);
             if ($value !== null) {
                 $values[$number] = $value;
             }
@@ -253,6 +253,7 @@ class workbench {
                 }
                 break;
             case repair::TABLEHEADER:
+            case repair::ENCODING:
                 return empty($answers['mark'][$number]) ? null : '1';
             case repair::HEADING:
                 $level = (int) ($answers['level'][$number] ?? 0);

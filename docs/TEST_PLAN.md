@@ -88,6 +88,22 @@ A pass ends with `OK` and no skipped tests. On Moodle 5.3, PHPUnit mentions anno
 - [ ] TP-79 Mark a picture as decoration. In OpenDocument files nothing is offered for it, because the format has no such mark.
 - [ ] TP-80 A second teacher opens the address of the job: it does not exist for them.
 
+### More kinds of files
+
+- [ ] TP-81 Save a page of a website with its pictures, describe them and download the copy. It looks the same in the browser, and a
+  comparison of both files shows only the new descriptions, the title and the language.
+- [ ] TP-82 A web page in an old encoding (ISO 8859-1) with the title "Übung": title and text are still right after mending.
+- [ ] TP-83 An electronic book with twelve chapters: the pictures are shown, the mended book opens in two different readers.
+- [ ] TP-84 A protected book from a shop: it is called protected, nothing is changed.
+- [ ] TP-85 A drawing from Inkscape with names for single shapes: it still asks for a description of the whole drawing.
+- [ ] TP-86 A text file saved by an old editor with "Größe": the line is shown correctly, and after the conversion Moodle shows it right.
+- [ ] TP-87 Put `Cells.mp4` into a folder: captions are missing. Add `Cells.en.vtt` beside it: the film is no longer listed for that.
+- [ ] TP-88 Captions where one line ends before it begins: that line is named.
+- [ ] TP-89 A film of two gigabytes: the check takes no longer than for a short one.
+- [ ] TP-90 A ZIP archive with a good and a bad document and a program: only the bad document is named.
+- [ ] TP-91 A file of Pages: the page says which format to export.
+- [ ] TP-92 Save an error page as `script.docx` and upload it: the page says that the content does not fit the name.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.

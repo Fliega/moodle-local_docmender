@@ -116,12 +116,24 @@ abstract class zip_document implements document {
             if (!$old->has($part)) {
                 continue;
             }
-            $before = self::texts($old->dom($part));
-            $after = self::texts($new->dom($part));
-            $allowed = $this->allowed[$part] ?? 0;
-            if (self::surplus($before, $after) > $allowed || self::surplus($after, $before) > $allowed) {
-                throw new unreadable_exception('proof', 'text of ' . $part);
-            }
+            $this->prove_part($part, $old, $new);
+        }
+    }
+
+    /**
+     * Compares the text of one changed part.
+     *
+     * @param string $part Name of the part.
+     * @param package $old The original.
+     * @param package $new The new file.
+     * @throws unreadable_exception
+     */
+    protected function prove_part(string $part, package $old, package $new): void {
+        $before = self::texts($old->dom($part));
+        $after = self::texts($new->dom($part));
+        $allowed = $this->allowed[$part] ?? 0;
+        if (self::surplus($before, $after) > $allowed || self::surplus($after, $before) > $allowed) {
+            throw new unreadable_exception('proof', 'text of ' . $part);
         }
     }
 
@@ -181,7 +193,7 @@ abstract class zip_document implements document {
      * @param string $locator The locator.
      * @return array Name of the part and number, the number is -1 when the locator is wrong.
      */
-    protected static function locate(string $locator): array {
+    public static function locate(string $locator): array {
         $cut = strrpos($locator, '#');
         $number = $cut === false ? '' : substr($locator, $cut + 1);
         return ctype_digit($number) ? [substr($locator, 0, $cut), (int) $number] : ['', -1];
@@ -245,7 +257,8 @@ abstract class zip_document implements document {
      * @param string $title Title in the properties.
      * @param string $suggestion Title taken from the content.
      */
-    protected static function check_title(report $report, string $title, string $suggestion): void {
+    public static function check_title(report $report, string $title, string $suggestion): void {
+        $report->title = trim($title);
         $suggestion = wording::empty_title($suggestion) ? '' : wording::excerpt($suggestion, 200);
         if (trim($title) === '') {
             $report->add(new finding('notitle', finding::HURDLE, repair::TITLE, '', '', $suggestion));
@@ -261,7 +274,7 @@ abstract class zip_document implements document {
      * @param string $noted Language noted in the file.
      * @param string $text Text of the file.
      */
-    protected static function check_language(report $report, string $noted, string $text): void {
+    public static function check_language(report $report, string $noted, string $text): void {
         $heard = language::detect($text);
         if (trim($noted) === '') {
             $report->add(new finding('nolanguage', finding::BARRIER, repair::LANGUAGE, '', '', language::tag($heard)));

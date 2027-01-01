@@ -225,9 +225,8 @@ final class document_test extends \basic_testcase {
         $manifest = '<m:manifest xmlns:m="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><m:encryption-data/></m:manifest>';
         return [
             'empty' => ['', 'unsupported'],
-            'text' => ['Hello', 'unsupported'],
+            'program' => ["MZ\x90\0\3\0", 'unsupported'],
             'no archive' => ["PK\x03\x04 and nothing else", 'damaged'],
-            'other archive' => [['a.txt' => 'a'], 'unsupported'],
             'no main part' => [$types, 'damaged'],
             'growing entities' => [$types + $rels + ['d.xml' => $bomb], 'damaged'],
             'reading entity' => [$types + $rels + ['d.xml' => $file], 'damaged'],

@@ -338,6 +338,72 @@ class samples {
     }
 
     /**
+     * A page of HTML: no title, no language, a picture without description, a table without headings, a link "hier".
+     *
+     * @param string $path Full path of the new file.
+     */
+    public static function web(string $path): void {
+        file_put_contents($path, "<!DOCTYPE html>\r\n<HTML><head><meta name=viewport content='user-scalable=no'>\n"
+            . '<script>if (a < b) document.write("<img src=x>");</script><!-- <img src="old.png"> --></head><body class="a>b">'
+            . '<h1>Zellen &amp; Gewebe</h1><h3>Die Zelle</h3><p>' . self::german() . '</p>'
+            . "<img src='zelle.png?v=2'><img src=\"linie.png\" alt=\"\"><img alt=\"IMG_2034.JPG\" src=b.jpg>"
+            . '<table><tr><td>Jahr<td class="x">Ertrag</td></tr><tr><td>2025</td><td>12</td></tr></table>'
+            . '<a href="https://example.org/">hier</a><video src="a.mp4"></video></body></HTML>');
+    }
+
+    /**
+     * Some German sentences, enough to recognise the language.
+     *
+     * @return string
+     */
+    private static function german(): string {
+        return str_repeat('Die Zelle ist der kleinste Teil des Lebens und wird von einer Membran umgeben. ', 8);
+    }
+
+    /**
+     * An electronic book with two chapters.
+     *
+     * @param string $path Full path of the new file.
+     * @param string[] $more More parts by name.
+     */
+    public static function book(string $path, array $more = []): void {
+        $page = '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title>'
+            . '</head><body>';
+        self::archive($path, $more + [
+            'mimetype' => 'application/epub+zip',
+            'META-INF/container.xml' => '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
+                . '<rootfile full-path="OEBPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+            'OEBPS/book.opf' => '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata '
+                . 'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Untitled</dc:title></metadata><manifest>'
+                . '<item id="a" href="text/one.xhtml" media-type="application/xhtml+xml"/>'
+                . '<item id="b" href="text/two%20b.xhtml" media-type="application/xhtml+xml"/></manifest>'
+                . '<spine><itemref idref="a"/><itemref idref="b"/></spine></package>',
+            'OEBPS/text/one.xhtml' => $page . '<h1>Zellen</h1><p>A&nbsp;B ' . self::german() . '</p>'
+                . '<img src="../images/p.png"/></body></html>',
+            'OEBPS/text/two b.xhtml' => $page . '<p>Ende</p><img src="../images/p.png"/><table><tr><td>a</td><td>b</td></tr>'
+                . '<tr><td>1</td><td>2</td></tr></table></body></html>',
+            'OEBPS/images/p.png' => self::png(),
+        ]);
+    }
+
+    /**
+     * The beginning of an MP4 file with the given tracks.
+     *
+     * @param string $path Full path of the new file.
+     * @param string[] $tracks Kinds of tracks as four letters.
+     */
+    public static function film(string $path, array $tracks = ['vide', 'soun']): void {
+        $box = static fn(string $type, string $content): string => pack('N', strlen($content) + 8) . $type . $content;
+        $moov = $box('mvhd', str_repeat("\0", 100));
+        foreach ($tracks as $track) {
+            $moov .= $box('trak', $box('tkhd', str_repeat("\0", 84)) . $box('mdia', $box('hdlr', "\0\0\0\0\0\0\0\0" . $track)));
+        }
+        // The large part comes first, with a size of 64 bits, as cameras write it.
+        $data = pack('N', 1) . 'mdat' . pack('J', 1016) . str_repeat("\xAA", 1000);
+        file_put_contents($path, $box('ftyp', 'isom') . $data . $box('moov', $moov));
+    }
+
+    /**
      * Adds a file resource with one of the samples to a course, as the current person.
      *
      * @param \testing_data_generator $generator The generator.

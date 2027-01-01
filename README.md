@@ -32,6 +32,13 @@ overwritten, in neither direction.
 | Excel | title, pictures and charts, sheets without a name | title, pictures |
 | OpenDocument text, slides, sheets | title, language, pictures, tables, headings, titles of slides | title, language, pictures, tables |
 | PDF | tags, language, title, scans, bookmarks | language and title |
+| Web page (HTML) | pictures, tables, title, language, headings, links, captions, blocked zoom | pictures, tables, title, language |
+| Electronic book (EPUB) | the same in every chapter | pictures, tables, title, language |
+| Drawing (SVG) | description | description |
+| Text, Markdown, CSV | wrong letters, pictures in Markdown | both |
+| Captions (VTT, SRT) | wrong times, captions that are too fast, wrong letters, format | wrong letters |
+| Film, sound | missing captions or text | nothing, captions have to be written |
+| ZIP archive | the documents inside | nothing, unpack it first |
 
 A PDF without tags cannot be mended safely from outside. Docmender says so and asks for a new export from the original document.
 

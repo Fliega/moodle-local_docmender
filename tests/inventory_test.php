@@ -243,4 +243,30 @@ final class inventory_test extends \advanced_testcase {
             $this->assertTrue($manager->string_exists('unreadable_' . $reason, 'local_docmender'), $reason);
         }
     }
+
+    /**
+     * Captions beside a film count, and pictures count only when they are material of their own.
+     */
+    public function test_media(): void {
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $context = \context_module::instance($generator->create_module('folder', ['course' => $this->course->id])->cmid);
+        $page = \context_module::instance($generator->create_module('page', ['course' => $this->course->id])->cmid);
+        $path = make_request_directory() . '/a';
+        samples::film($path);
+        $film = file_get_contents($path);
+        $files = ['Cells.mp4' => $film, 'cells.en.vtt' => 'WEBVTT', 'Leaves.mp4' => $film, 'map.png' => samples::png()];
+        foreach ($files as $name => $content) {
+            $record = ['contextid' => $context->id, 'component' => 'mod_folder', 'filearea' => 'content', 'itemid' => 0,
+                'filepath' => '/', 'filename' => $name];
+            get_file_storage()->create_file_from_string($record, $content);
+        }
+        $record = ['contextid' => $page->id, 'component' => 'mod_page'] + $record;
+        get_file_storage()->create_file_from_string($record, samples::png());
+        $inventory = new inventory($this->course);
+        $this->assertTrue($inventory->check(60));
+        $hurdles = array_column($inventory->files(), 'hurdles', 'filename');
+        ksort($hurdles);
+        $this->assertEquals(['Cells.mp4' => 0, 'Leaves.mp4' => 1, 'cells.en.vtt' => 0, 'map.png' => 0], $hurdles);
+    }
 }

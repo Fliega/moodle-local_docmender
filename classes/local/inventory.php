@@ -53,7 +53,9 @@ class inventory {
         $contexts = $this->contexts($modinfo);
         $use = $this->learners();
         $files = [];
-        foreach ($this->records(array_keys($contexts)) as $record) {
+        $records = $this->records(array_keys($contexts));
+        self::find_captions($records);
+        foreach ($records as $record) {
             $cm = $contexts[$record->contextid];
             $record->cmid = $cm ? (int) $cm->id : 0;
             $record->place = $cm ? $cm->get_formatted_name(['escape' => false]) : '';
@@ -68,6 +70,31 @@ class inventory {
         usort($files, static fn(\stdClass $a, \stdClass $b): int =>
             [$b->weight, $a->filename, $a->id] <=> [$a->weight, $b->filename, $b->id]);
         return $files;
+    }
+
+    /**
+     * Takes back "no captions" for a film when a file with captions and the same name lies beside it.
+     *
+     * @param \stdClass[] $records Rows of files.
+     */
+    private static function find_captions(array $records): void {
+        $known = [];
+        foreach ($records as $record) {
+            if (preg_match('/\.(vtt|srt)$/i', $record->filename)) {
+                // Languages are often added to the name, such as film.en.vtt.
+                $name = preg_replace('/(\.[a-z]{2,3}(-\w+)?)?\.\w+$/i', '', $record->filename);
+                $known[$record->contextid . $record->filearea . \core_text::strtolower($name)] = true;
+            }
+        }
+        foreach ($known ? $records : [] as $record) {
+            $counts = json_decode((string) $record->counts, true) ?: [];
+            $name = \core_text::strtolower(pathinfo($record->filename, PATHINFO_FILENAME));
+            if ($record->format === 'media' && isset($known[$record->contextid . $record->filearea . $name])) {
+                $record->hurdles -= $counts['medianocaptions'] ?? 0;
+                unset($counts['medianocaptions'], $counts['audionotext']);
+                $record->counts = json_encode($counts);
+            }
+        }
     }
 
     /**

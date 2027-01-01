@@ -16,6 +16,11 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
 - Mass work: a plan for many files that changes nothing, a trial with three files, then all others, and one button to take
   everything back. All originals can be downloaded as one archive first. The work goes on when the page is closed.
 - A page that shows each picture without description once for all files of a course. The description then goes into all of them.
+- More kinds of files: web pages, electronic books (EPUB), drawings (SVG), plain text, Markdown and CSV are checked and mended.
+  Captions are checked for wrong times and letters, films and sounds for missing captions, and ZIP archives for documents with
+  barriers inside. Files of Pages, Numbers and Keynote get the advice which format to export.
+- A film counts as captioned when a caption file with the same name lies beside it.
+- A file that does not contain what its name says, such as a saved error page called "script.docx", is reported.
 - Long OpenDocument texts are checked ten times faster.
 - Descriptions of pictures are remembered for the other files of a course.
 
