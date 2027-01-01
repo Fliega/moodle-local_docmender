@@ -21,7 +21,7 @@
 
     Context variables required for this template:
     * filename, facts - Name of the file and figures about it.
-    * action, again, sesskey, courseid, itemid, hash - Values for the form and the links.
+    * action, again, sesskey, courseid, itemid, fileid, hash - Values for the form and the links.
     * clean, signed, canmend - State of the file.
     * groups - Findings by kind, each with its items.
 
@@ -29,11 +29,12 @@
     {
         "filename": "Lab course.pptx",
         "facts": "24 slides, 12 pictures",
-        "action": "https://example.org/local/docmender/index.php",
-        "again": "https://example.org/local/docmender/index.php?id=2",
+        "action": "https://example.org/local/docmender/file.php",
+        "again": "https://example.org/local/docmender/file.php?id=2",
         "sesskey": "abc",
         "courseid": 2,
         "itemid": 5,
+        "fileid": 0,
         "hash": "da39a3ee",
         "clean": false,
         "signed": false,
@@ -75,6 +76,7 @@
         <input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="id" value="{{courseid}}">
         <input type="hidden" name="item" value="{{itemid}}">
+        <input type="hidden" name="file" value="{{fileid}}">
         <input type="hidden" name="hash" value="{{hash}}">
         <input type="hidden" name="action" value="mend">
         {{#groups}}

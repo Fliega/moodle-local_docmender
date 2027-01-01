@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Checks one file and mends a copy of it.
+ * All files of a course with their barriers, the most useful repair first.
  *
  * @package    local_docmender
  * @copyright  2027 Fliega {@link http://fliega.com}
@@ -24,14 +24,14 @@
 
 require(__DIR__ . '/../../config.php');
 
-use local_docmender\form\upload_form;
-use local_docmender\local\document\unreadable_exception;
-use local_docmender\local\workbench;
-use local_docmender\output\findings;
-use local_docmender\output\mended;
+use local_docmender\local\inventory;
+use local_docmender\output\course_files;
+use local_docmender\task\check_course;
 
 $id = required_param('id', PARAM_INT);
-$item = optional_param('item', 0, PARAM_INT);
+$show = optional_param('show', 'all', PARAM_ALPHA);
+$search = trim(optional_param('search', '', PARAM_TEXT));
+$page = optional_param('page', 0, PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
 
 $course = get_course($id);
@@ -46,58 +46,20 @@ $PAGE->set_title(get_string('pluginname', 'local_docmender') . moodle_page::TITL
     . format_string($course->shortname, true, ['context' => $context]));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
 
-$form = new upload_form($url, [
-    'courseid' => $course->id,
-    'maxbytes' => get_user_max_upload_file_size($context, $CFG->maxbytes, $course->maxbytes),
-]);
-if ($data = $form->get_data()) {
-    redirect(new moodle_url($url, ['item' => $data->document]));
+$inventory = new inventory($course);
+if ($action === 'check') {
+    require_sesskey();
+    $inventory->check(15);
+    redirect($url);
 }
 
-$page = null;
-$problem = '';
-$file = $item ? workbench::uploaded($item) : null;
-if ($item && !$file) {
-    $problem = get_string('filegone', 'local_docmender');
-}
-if ($file) {
-    try {
-        $workbench = new workbench($file);
-        $page = new findings($workbench, (int) $course->id, $item);
-        if ($action === 'mend') {
-            require_sesskey();
-            // The answers belong to the findings of exactly this file.
-            if (required_param('hash', PARAM_ALPHANUM) !== $file->get_contenthash()) {
-                throw new moodle_exception('filegone', 'local_docmender', $url);
-            }
-            $repairs = $workbench->repairs([
-                'text' => optional_param_array('text', [], PARAM_RAW),
-                'decorative' => optional_param_array('decorative', [], PARAM_BOOL),
-                'level' => optional_param_array('level', [], PARAM_INT),
-                'mark' => optional_param_array('mark', [], PARAM_BOOL),
-            ]);
-            if ($repairs) {
-                [$new, $receipt] = $workbench->mend($repairs);
-                $page = new mended($workbench, new workbench($new), $receipt, (int) $course->id);
-            } else {
-                $problem = get_string('nothingchosen', 'local_docmender');
-            }
-        }
-    } catch (unreadable_exception $e) {
-        $problem = get_string('unreadable_' . $e->reason, 'local_docmender', s($file->get_filename()));
-    }
+$files = $inventory->files();
+if (array_filter($files, static fn(stdClass $file): bool => !$file->checked)) {
+    check_course::queue((int) $course->id, (int) $USER->id);
 }
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('pluginname', 'local_docmender'));
-if ($problem !== '') {
-    echo $OUTPUT->notification($problem, \core\output\notification::NOTIFY_WARNING, false);
-}
-if ($page) {
-    $template = $page instanceof mended ? 'mended' : 'findings';
-    echo $OUTPUT->render_from_template('local_docmender/' . $template, $page->export_for_template($OUTPUT));
-} else {
-    echo html_writer::tag('p', get_string('intro', 'local_docmender'));
-    $form->display();
-}
+$list = new course_files($course, $files, $show, $search, max(0, $page));
+echo $OUTPUT->render_from_template('local_docmender/course_files', $list->export_for_template($OUTPUT));
 echo $OUTPUT->footer();

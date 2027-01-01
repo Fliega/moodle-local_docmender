@@ -49,12 +49,23 @@ A pass ends with `OK` and no skipped tests. On Moodle 5.3, PHPUnit mentions anno
 - [ ] TP-32 Title and language of a mended PDF are shown in the properties of a PDF reader. Form fields and comments are still there.
 - [ ] TP-33 A scanned PDF is called a scan, and a PDF with text is not.
 
+### Files of a course
+
+- [ ] TP-34 Course with a file, a folder, a page with a linked PDF and an assignment with a template: all are listed. A submission of a
+  learner is not, also for the manager.
+- [ ] TP-35 Two activities with the same file: after one check both have a result.
+- [ ] TP-36 Somebody replaces a file in the settings of the activity. The list says "Not checked yet", and the new result appears after
+  the next run of the task.
+- [ ] TP-37 A file opened by seven learners comes before one that nobody has opened. Fewer than five are shown as "fewer than 5".
+- [ ] TP-38 A teacher who may not edit one activity does not see its file.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.
 - [ ] TP-41 A signed document shows its findings, but no button to mend it.
 - [ ] TP-42 "Mend a copy" without any answer: a note says that nothing was changed.
 - [ ] TP-43 Copy the address with the number of the file and open it as another teacher: "This file is no longer there".
+- [ ] TP-46 Put the number of a file from another course into the address. The same message appears.
 - [ ] TP-44 Open the address of the page as a student: access is refused.
 - [ ] TP-45 Open the check in two tabs and mend in both. Two copies, no error.
 

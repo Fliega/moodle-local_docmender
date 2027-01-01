@@ -1,0 +1,130 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_docmender/course_files
+
+    The files of a course with their barriers.
+
+    Context variables required for this template:
+    * courseid, sesskey, action, upload - Values for forms and links.
+    * hasfiles, total, withbarriers, clean, waiting - Figures about the course.
+    * hasfirst, first - Files to mend first.
+    * filters, search - The filter.
+    * hasrows, rows, paging - The list.
+
+    Example context (json):
+    {
+        "courseid": 2,
+        "sesskey": "abc",
+        "action": "https://example.org/local/docmender/index.php?id=2",
+        "upload": "https://example.org/local/docmender/file.php?id=2",
+        "hasfiles": true,
+        "total": 42,
+        "withbarriers": 12,
+        "clean": 20,
+        "waiting": 3,
+        "hasfirst": true,
+        "first": [{
+            "id": 7,
+            "filename": "Lab rules.docx",
+            "url": "https://example.org/local/docmender/file.php?id=2&file=7",
+            "place": "Before the first lab",
+            "details": "Picture without description (4)",
+            "learners": "Learners: 118"
+        }],
+        "filters": [{"value": "all", "name": "All files", "selected": true}],
+        "search": "",
+        "hasrows": true,
+        "rows": [{
+            "id": 7,
+            "filename": "Lab rules.docx",
+            "url": "https://example.org/local/docmender/file.php?id=2&file=7",
+            "place": "Before the first lab",
+            "hidden": false,
+            "level": "barrier",
+            "levelname": "Barriers",
+            "details": "Picture without description (4)",
+            "mendable": true,
+            "learners": "Learners: 118"
+        }],
+        "paging": ""
+    }
+}}
+<div class="dcm-course">
+    {{^hasfiles}}
+        <p>{{#str}}nofiles, local_docmender{{/str}}</p>
+    {{/hasfiles}}
+    {{#hasfiles}}
+        <p class="dcm-result" role="status">{{#str}}coursefigures, local_docmender, {"total": {{total}}, "barriers": {{withbarriers}}, "clean": {{clean}}}{{/str}}</p>
+        {{#waiting}}
+            <form method="post" action="{{action}}" class="dcm-waiting">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="check">
+                <span>{{#str}}waitingfiles, local_docmender, {{waiting}}{{/str}}</span>
+                <button type="submit" class="btn btn-secondary btn-sm">{{#str}}checknow, local_docmender{{/str}}</button>
+            </form>
+        {{/waiting}}
+        {{#hasfirst}}
+            <section class="dcm-first" aria-labelledby="dcm-first">
+                <h3 id="dcm-first">{{#str}}startwith, local_docmender{{/str}}</h3>
+                <p>{{#str}}startwithwhy, local_docmender{{/str}}</p>
+                <ol>
+                    {{#first}}
+                        <li><a class="dcm-filename" href="{{url}}">{{filename}}</a>
+                            <span class="dcm-small">{{#place}}{{place}}. {{/place}}{{#learners}}{{learners}}. {{/learners}}{{details}}</span></li>
+                    {{/first}}
+                </ol>
+            </section>
+        {{/hasfirst}}
+    {{/hasfiles}}
+    <p><a class="btn btn-secondary" href="{{upload}}">{{#str}}checkown, local_docmender{{/str}}</a></p>
+    {{#hasfiles}}
+        <h3>{{#str}}allfiles, local_docmender{{/str}}</h3>
+        <form method="get" action="{{action}}" class="dcm-filter">
+            <input type="hidden" name="id" value="{{courseid}}">
+            <div>
+                <label for="dcm-show">{{#str}}show, local_docmender{{/str}}</label>
+                <select class="form-select" id="dcm-show" name="show">
+                    {{#filters}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/filters}}
+                </select>
+            </div>
+            <div>
+                <label for="dcm-search">{{#str}}searchname, local_docmender{{/str}}</label>
+                <input type="search" class="form-control" id="dcm-search" name="search" value="{{search}}" maxlength="100">
+            </div>
+            <button type="submit" class="btn btn-secondary">{{#str}}apply, local_docmender{{/str}}</button>
+        </form>
+        {{^hasrows}}<p>{{#str}}nomatch, local_docmender{{/str}}</p>{{/hasrows}}
+        {{#hasrows}}
+            <ul class="dcm-files">
+                {{#rows}}
+                    <li class="dcm-file dcm-{{level}}">
+                        <div class="dcm-main">
+                            <a class="dcm-filename" href="{{url}}">{{filename}}</a>
+                            {{#place}}<span class="dcm-small">{{place}}</span>{{/place}}
+                            {{#hidden}}<span class="dcm-small">{{#str}}hiddenplace, local_docmender{{/str}}</span>{{/hidden}}
+                            {{#learners}}<span class="dcm-small">{{learners}}</span>{{/learners}}
+                        </div>
+                        <div class="dcm-state"><strong>{{levelname}}</strong>
+                            {{#details}}<span class="dcm-small">{{details}}</span>{{/details}}</div>
+                    </li>
+                {{/rows}}
+            </ul>
+            {{{paging}}}
+        {{/hasrows}}
+    {{/hasfiles}}
+</div>
