@@ -1,15 +1,19 @@
 # Docmender
 
-A lecturer uploads slides. Most people open them and read. One student hears "graphic, graphic, slide seven, graphic", in an English
-voice that reads German words.
+**Makes the documents in a Moodle course accessible.** Docmender is a Moodle accessibility checker that also repairs: it finds pictures
+without alternative text, tables without headers, missing document titles, wrong languages, slides without titles and PDF files without
+tags, asks the few questions only a person can answer, and mends Word, PowerPoint, Excel, OpenDocument and PDF files.
 
-Docmender opens the file, finds what causes this, asks the few questions only a person can answer, and writes a mended copy.
+Why it matters: a lecturer uploads slides. Most people open them and read. One student uses a screen reader and hears "graphic,
+graphic, slide seven, graphic", in an English voice that reads German words.
 
-> This is an early version (0.1.0, alpha). It checks and mends one file at a time. It does not replace files in a course yet.
+> This is an early version (0.1.0, alpha). It lists the files of a course and mends one
+> file at a time. It does not replace files in the course yet.
 
 ## What happens to a file
 
-1. You choose a file on the page **Docmender** in the menu of your course.
+1. The page **Docmender** in the menu of your course lists all its documents. Those with the worst barriers that most learners open
+   come first. You choose one, or a file from your computer.
 2. You see what shuts people out, and why. Where the file gives a hint, the answer is filled in already: the title from the first
    heading, the language from the words, the title of a slide from its highest line.
 3. You answer what is left. A logo that is on fourteen slides is described once.
@@ -44,7 +48,8 @@ meets a law or a standard. Old formats (doc, ppt, xls, rtf) have to be saved in 
 
 Moodle 4.5 to 5.3. Put the folder into `local/docmender` (`public/local/docmender` from Moodle 5.1) and open the notifications page.
 Teachers with editing rights and managers can use it, through the capability `local/docmender:mend`. Nothing is sent to another
-server, and the plugin stores no data of its own.
+server. New files are checked by a scheduled task, each content once, also when it is used in twelve courses. The results contain no
+personal data.
 
 [Test plan](docs/TEST_PLAN.md) | [Changes](CHANGELOG.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
 | [fliega.com](http://fliega.com)

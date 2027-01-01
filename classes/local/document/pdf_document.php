@@ -75,6 +75,7 @@ class pdf_document implements document {
             $report->add(new finding('nolanguage', finding::BARRIER, repair::LANGUAGE));
         }
         $title = $this->title();
+        $report->title = $title;
         if (wording::empty_title($title)) {
             $code = $title === '' ? 'notitle' : 'badtitle';
             $report->add(new finding($code, finding::HURDLE, repair::TITLE, '', wording::excerpt($title)));

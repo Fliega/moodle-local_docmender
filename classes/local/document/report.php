@@ -33,6 +33,15 @@ class report {
     /** @var int[] Number of findings by kind, also those that are not listed. */
     private array $counts = [];
 
+    /** @var int[] Number of findings by severity. */
+    private array $severities = [];
+
+    /** @var int Number of findings that can be mended. */
+    private int $mendable = 0;
+
+    /** @var string Title noted in the file. */
+    public string $title = '';
+
     /** @var array Figures about the file, for example the number of pictures. */
     private array $facts = [];
 
@@ -60,6 +69,8 @@ class report {
      */
     public function add(finding $finding): void {
         $this->counts[$finding->code] = ($this->counts[$finding->code] ?? 0) + 1;
+        $this->severities[$finding->severity] = ($this->severities[$finding->severity] ?? 0) + 1;
+        $this->mendable += $finding->repair === '' ? 0 : 1;
         if ($this->counts[$finding->code] <= self::MAXPERCODE) {
             $this->findings[] = $finding;
         }
@@ -87,12 +98,34 @@ class report {
     }
 
     /**
-     * Number of findings by kind.
+     * Number of findings by kind, the worst kind first.
      *
      * @return int[]
      */
     public function counts(): array {
-        return $this->counts;
+        $counts = [];
+        foreach ($this->findings() as $finding) {
+            $counts[$finding->code] = $this->counts[$finding->code];
+        }
+        return $counts;
+    }
+
+    /**
+     * Number of findings by severity.
+     *
+     * @return int[]
+     */
+    public function severities(): array {
+        return $this->severities;
+    }
+
+    /**
+     * Number of findings that can be mended.
+     *
+     * @return int
+     */
+    public function mendable(): int {
+        return $this->mendable;
     }
 
     /**

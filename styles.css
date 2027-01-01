@@ -58,3 +58,60 @@
 .dcm-result {
     font-size: 1.25rem;
 }
+
+.dcm-small {
+    display: block;
+    color: var(--bs-secondary-color, #6a737b);
+    overflow-wrap: anywhere;
+}
+
+.dcm-waiting,
+.dcm-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.dcm-waiting {
+    align-items: center;
+}
+
+.dcm-first {
+    max-width: 60rem;
+    margin-bottom: 1.5rem;
+}
+
+.dcm-files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dcm-file {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding: 0.75rem 0 0.75rem 1rem;
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+    border-inline-start: 4px solid var(--bs-border-color, #dee2e6);
+}
+
+.dcm-file.dcm-barrier {
+    border-inline-start-color: var(--bs-danger, #ca3120);
+}
+
+.dcm-file.dcm-hurdle {
+    border-inline-start-color: var(--bs-warning, #f0ad4e);
+}
+
+.dcm-file.dcm-clean {
+    border-inline-start-color: var(--bs-success, #357a32);
+}
+
+.dcm-main,
+.dcm-state {
+    flex: 1 1 18rem;
+    min-width: 0;
+}

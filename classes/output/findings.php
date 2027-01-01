@@ -44,7 +44,8 @@ class findings implements renderable, templatable {
      *
      * @param workbench $workbench The checked file.
      * @param int $courseid The course.
-     * @param int $itemid Number of the draft area.
+     * @param int $itemid Number of the draft area, 0 for a file of the course.
+     * @param int $fileid File of the course, 0 for an uploaded one.
      */
     public function __construct(
         /** @var workbench The checked file. */
@@ -52,7 +53,9 @@ class findings implements renderable, templatable {
         /** @var int The course. */
         private readonly int $courseid,
         /** @var int Number of the draft area. */
-        private readonly int $itemid
+        private readonly int $itemid,
+        /** @var int File of the course. */
+        private readonly int $fileid = 0
     ) {
     }
 
@@ -72,11 +75,12 @@ class findings implements renderable, templatable {
         return [
             'filename' => $this->workbench->file->get_filename(),
             'facts' => self::export_facts($report->facts()),
-            'action' => (new \moodle_url('/local/docmender/index.php'))->out(false),
-            'again' => (new \moodle_url('/local/docmender/index.php', ['id' => $this->courseid]))->out(false),
+            'action' => (new \moodle_url('/local/docmender/file.php'))->out(false),
+            'again' => (new \moodle_url('/local/docmender/file.php', ['id' => $this->courseid]))->out(false),
             'sesskey' => sesskey(),
             'courseid' => $this->courseid,
             'itemid' => $this->itemid,
+            'fileid' => $this->fileid,
             'hash' => $this->workbench->file->get_contenthash(),
             'clean' => !$groups,
             'signed' => $report->signed && $groups,

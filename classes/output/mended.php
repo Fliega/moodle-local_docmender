@@ -70,11 +70,11 @@ class mended implements renderable, templatable {
             'proof' => get_string($pdf ? 'proof_pdf' : 'proof', 'local_docmender', $this->receipt->untouched),
             'left' => $left,
             'hasleft' => (bool) $left,
-            'back' => (new \moodle_url('/local/docmender/index.php', [
+            'back' => (new \moodle_url('/local/docmender/file.php', [
                 'id' => $this->courseid,
                 'item' => $file->get_itemid(),
             ]))->out(false),
-            'again' => (new \moodle_url('/local/docmender/index.php', ['id' => $this->courseid]))->out(false),
+            'again' => (new \moodle_url('/local/docmender/file.php', ['id' => $this->courseid]))->out(false),
         ];
     }
 }

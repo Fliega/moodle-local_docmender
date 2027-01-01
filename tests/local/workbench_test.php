@@ -110,7 +110,7 @@ final class workbench_test extends \advanced_testcase {
         global $PAGE;
         $this->resetAfterTest();
         $this->setUser($this->getDataGenerator()->create_user());
-        $PAGE->set_url('/local/docmender/index.php');
+        $PAGE->set_url('/local/docmender/file.php');
         $output = $PAGE->get_renderer('core');
         $kinds = ['word' => 'docx', 'slides' => 'pptx', 'sheet' => 'xlsx', 'open_text' => 'odt', 'pdf' => 'pdf'];
         foreach ($kinds as $kind => $extension) {
