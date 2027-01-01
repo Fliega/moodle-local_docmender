@@ -48,7 +48,7 @@ class report {
     /**
      * Constructor.
      *
-     * @param string $format Family of the file: word, slides, sheet or pdf.
+     * @param string $format Family of the file: word, slides, sheet, pdf, book, web, text, captions, media, picture or archive.
      * @param bool $decoration Whether pictures can be marked as decoration.
      * @param bool $signed Whether the file is signed, so that each change would break the signature.
      */

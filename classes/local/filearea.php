@@ -44,8 +44,16 @@ class filearea {
         'mod_quiz', 'mod_scorm', 'mod_url', 'mod_wiki', 'mod_workshop'];
 
     /** @var string[] Endings of files that are looked at. */
-    public const EXTENSIONS = ['docx', 'docm', 'dotx', 'dotm', 'pptx', 'pptm', 'ppsx', 'ppsm', 'potx', 'potm', 'xlsx', 'xlsm',
-        'xltx', 'xltm', 'odt', 'ott', 'odp', 'otp', 'ods', 'ots', 'pdf', 'doc', 'dot', 'ppt', 'pps', 'xls', 'rtf'];
+    private const EXTENSIONS = ['docx', 'docm', 'dotx', 'dotm', 'pptx', 'pptm', 'ppsx', 'ppsm', 'potx', 'potm', 'xlsx', 'xlsm',
+        'xltx', 'xltm', 'odt', 'ott', 'odp', 'otp', 'ods', 'ots', 'pdf', 'doc', 'dot', 'ppt', 'pps', 'xls', 'rtf',
+        'epub', 'html', 'htm', 'xhtml', 'txt', 'md', 'csv', 'vtt', 'srt', 'zip', 'pages', 'numbers', 'key', 'mp4', 'm4v', 'mov',
+        'webm', 'ogv', 'mkv', 'mp3', 'm4a', 'wav', 'ogg', 'oga', 'opus', 'flac'];
+
+    /** @var string[] Pictures. Inside of a text, their description belongs to the text, so only those on their own count. */
+    private const PICTURES = ['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'];
+
+    /** @var string[] Activities whose files are opened on their own. */
+    private const OWNFILES = ['mod_folder', 'mod_resource'];
 
     /**
      * Condition for the table of files.
@@ -64,13 +72,32 @@ class filearea {
             $params += $inparams + ['dcmcomponent' . $number => $component];
             $number++;
         }
-        $types = [];
-        foreach (self::EXTENSIONS as $extension) {
-            $types[] = $DB->sql_like($alias . '.filename', ':dcmtype' . $number, false);
-            $params['dcmtype' . $number++] = '%.' . $extension;
-        }
-        $sql = "($alias.filesize > 0 AND (" . implode(' OR ', $conditions) . ') AND (' . implode(' OR ', $types) . '))';
+        $types = self::types_sql($alias, self::EXTENSIONS, 'dcmtype', $params);
+        $pictures = self::types_sql($alias, self::PICTURES, 'dcmpicture', $params);
+        [$in, $inparams] = $DB->get_in_or_equal(self::OWNFILES, SQL_PARAMS_NAMED, 'dcmown');
+        $params += $inparams + ['dcmowncontent' => 'content'];
+        $sql = "($alias.filesize > 0 AND (" . implode(' OR ', $conditions) . ") AND ($types
+            OR ($alias.component $in AND $alias.filearea = :dcmowncontent AND $pictures)))";
         return [$sql, $params];
+    }
+
+    /**
+     * Condition for the ending of the name.
+     *
+     * @param string $alias Alias of the table.
+     * @param string[] $extensions The endings.
+     * @param string $prefix Prefix for the parameters.
+     * @param array $params The parameters, new ones are added.
+     * @return string
+     */
+    private static function types_sql(string $alias, array $extensions, string $prefix, array &$params): string {
+        global $DB;
+        $conditions = [];
+        foreach ($extensions as $number => $extension) {
+            $conditions[] = $DB->sql_like($alias . '.filename', ':' . $prefix . $number, false);
+            $params[$prefix . $number] = '%.' . $extension;
+        }
+        return '(' . implode(' OR ', $conditions) . ')';
     }
 
     /**
@@ -82,6 +109,11 @@ class filearea {
     public static function covers(\stored_file $file): bool {
         $areas = self::AREAS[$file->get_component()] ?? (in_array($file->get_component(), self::INTRO, true) ? ['intro'] : []);
         $extension = strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION));
-        return in_array($file->get_filearea(), $areas, true) && in_array($extension, self::EXTENSIONS, true);
+        if (!in_array($file->get_filearea(), $areas, true)) {
+            return false;
+        }
+        $ispicture = in_array($extension, self::PICTURES, true) && $file->get_filearea() === 'content'
+            && in_array($file->get_component(), self::OWNFILES, true);
+        return $ispicture || in_array($extension, self::EXTENSIONS, true);
     }
 }

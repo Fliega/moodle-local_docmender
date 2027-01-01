@@ -32,7 +32,7 @@ use local_docmender\local\document\unreadable_exception;
  */
 class checker {
     /** @var int Raise it when rules change, then all files are checked again. */
-    public const ENGINE = 1;
+    public const ENGINE = 2;
 
     /** @var int The check was started. When it stays like this, the process has ended in the middle. */
     public const STARTED = 0;
@@ -77,8 +77,7 @@ class checker {
         }
         try {
             $path = make_request_directory() . '/file';
-            $file->copy_content_to($path);
-            $document = factory::open($path);
+            $document = factory::open_stored($file, $path);
             $report = $document->inspect();
             self::note_pictures($row, $document, $report);
             return self::finish($row, $report, '');

@@ -54,6 +54,9 @@ class package {
     /** @var string[] New parts by name. */
     private array $added = [];
 
+    /** @var string[] New content of parts that are not written from their tree, by name. */
+    private array $raw = [];
+
     /** @var int Bytes unpacked until now. */
     private int $read = 0;
 
@@ -222,6 +225,17 @@ class package {
     }
 
     /**
+     * Replaces the bytes of a part.
+     *
+     * @param string $name Name of the part.
+     * @param string $content New content.
+     */
+    public function put(string $name, string $content): void {
+        $this->raw[$name] = $content;
+        $this->changed[$name] = true;
+    }
+
+    /**
      * Adds a part that did not exist.
      *
      * @param string $name Name of the part.
@@ -257,7 +271,7 @@ class package {
             throw new unreadable_exception('notwritten', 'copy cannot be opened');
         }
         foreach ($this->changed() as $name) {
-            if (!$zip->addFromString($name, $this->doms[$name]->saveXML())) {
+            if (!$zip->addFromString($name, $this->raw[$name] ?? $this->doms[$name]->saveXML())) {
                 $zip->close();
                 throw new unreadable_exception('notwritten', $name);
             }

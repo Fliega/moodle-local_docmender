@@ -45,6 +45,9 @@ class repair {
     /** @var string Give a slide a title. */
     public const SLIDETITLE = 'slidetitle';
 
+    /** @var string Convert a text to UTF-8. */
+    public const ENCODING = 'encoding';
+
     /** @var int Longest text that is written into a file. */
     public const MAXLENGTH = 1000;
 

@@ -165,6 +165,7 @@ class findings implements renderable, templatable {
                 $item += ['thumbnail' => $this->thumbnail($finding->picture), 'isdecorative' => $suggestion === ''];
                 break;
             case repair::TABLEHEADER:
+            case repair::ENCODING:
                 $item += ['ismark' => true];
                 break;
             case repair::HEADING:
