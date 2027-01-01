@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_docmender';
-$plugin->version = 2027010108;
+$plugin->version = 2027010109;
 $plugin->requires = 2024100700; // Moodle 4.5 LTS.
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_ALPHA;

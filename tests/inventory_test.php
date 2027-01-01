@@ -216,6 +216,24 @@ final class inventory_test extends \advanced_testcase {
         $this->assertSame(['Busy.pdf', 'A quiet.docx', 'Waiting.pptx'], array_column($files, 'filename'));
         $this->assertSame([7, 1, 0], array_column($files, 'learners'));
 
+        // Somebody who sees only the own group gets only its numbers, and without a group none at all.
+        $assistant = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        $role = $DB->get_field('role', 'id', ['shortname' => 'editingteacher']);
+        $context = \context_course::instance($this->course->id);
+        assign_capability('moodle/site:accessallgroups', CAP_PROHIBIT, $role, $context->id, true);
+        $DB->set_field('course', 'groupmode', SEPARATEGROUPS, ['id' => $this->course->id]);
+        rebuild_course_cache($this->course->id);
+        $course = get_course($this->course->id);
+        $this->setUser($assistant);
+        $this->assertSame([0, 0], array_slice(array_column((new inventory($course))->files(), 'learners'), 0, 2));
+        $group = $this->getDataGenerator()->create_group(['courseid' => $course->id]);
+        foreach ([$assistant->id, $people[2], $people[3]] as $member) {
+            groups_add_member($group->id, $member);
+        }
+        $learners = array_column((new inventory($course))->files(), 'learners', 'filename');
+        $this->assertSame([2, 1], [$learners['Busy.pdf'], $learners['A quiet.docx']]);
+        $this->setAdminUser();
+
         $output = $PAGE->get_renderer('core');
         $data = (new course_files($this->course, $files, 'all', '', 0))->export_for_template($output);
         $this->assertSame('Learners: 7', $data['rows'][0]['learners']);

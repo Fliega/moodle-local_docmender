@@ -228,9 +228,15 @@ class pdf_document implements document {
         }
         // Forms often have an empty field for a signature. Only a field with a value has been signed.
         $queue = [$this->entry($this->catalog, 'AcroForm')['Fields'] ?? '[]'];
-        for ($i = 0; $queue && $i < self::MAXFIELDS; $i++) {
+        $seen = [];
+        while ($queue && count($seen) < self::MAXFIELDS) {
             preg_match_all('/\d+\s+\d+\s+R/', $this->pdf->resolve(array_pop($queue)), $fields);
             foreach ($fields[0] as $reference) {
+                if (isset($seen[$reference])) {
+                    // A form that contains itself is broken. It is safer not to touch the file.
+                    return true;
+                }
+                $seen[$reference] = true;
                 $field = $this->pdf->entries($this->pdf->resolve($reference));
                 if (isset($this->entry($field, 'V')['ByteRange'])) {
                     return true;
@@ -240,7 +246,7 @@ class pdf_document implements document {
                 }
             }
         }
-        // With more levels than anybody builds, it is safer not to touch the file.
+        // With more fields than anybody builds, it is safer not to touch the file.
         return (bool) $queue;
     }
 

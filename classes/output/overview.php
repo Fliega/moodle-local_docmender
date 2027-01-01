@@ -260,7 +260,8 @@ class overview implements renderable, templatable {
                 format_string($course->shortname, true, $options),
                 format_string($course->category, true, $options),
             ];
-            if ($format === 'csv') {
+            if (in_array($format, ['csv', 'excel', 'ods'], true)) {
+                // Older versions of Moodle do not do this themselves.
                 // A name such as "=1+1" would be calculated by a spreadsheet program.
                 $texts = preg_replace('/^(?=[=+\-@\t\r])/', "'", $texts);
             }

@@ -39,6 +39,21 @@ class package {
     /** @var int All parts read from one file together. */
     public const MAXTOTAL = 167772160;
 
+    /** @var int All XML of one file together. */
+    private const MAXTREES = 50331648;
+
+    /** @var int Elements and attributes of one file. Each takes about 130 bytes that the memory limit of PHP does not see. */
+    private const MAXNODES = 4000000;
+
+    /** @var string Ways to write letters in which a document type cannot hide. */
+    private const ENCODINGS = '/^(utf-?8|utf-?16([lb]e)?|us-ascii|ascii|iso-8859-\d+|windows-125\d)$/i';
+
+    /** @var int Bytes of XML parsed until now. */
+    private int $parsed = 0;
+
+    /** @var int Elements and attributes parsed until now. */
+    private int $nodes = 0;
+
     /** @var \ZipArchive The opened archive. */
     private \ZipArchive $zip;
 
@@ -132,6 +147,7 @@ class package {
      * @throws unreadable_exception
      */
     public function content(string $name, int $limit = self::MAXXML): string {
+        patience::check();
         if (!isset($this->sizes[$name])) {
             throw new unreadable_exception('damaged', 'missing part ' . $name);
         }
@@ -162,7 +178,26 @@ class package {
      * @throws unreadable_exception
      */
     public function dom(string $name): \DOMDocument {
-        return $this->doms[$name] ??= self::parse($this->content($name), $name);
+        if (!isset($this->doms[$name])) {
+            $xml = $this->content($name);
+            $this->parsed += strlen($xml);
+            $this->nodes += self::count_nodes($xml);
+            if ($this->parsed > self::MAXTREES || $this->nodes > self::MAXNODES) {
+                throw new unreadable_exception('toolarge', $name);
+            }
+            $this->doms[$name] = self::parse($xml, $name);
+        }
+        return $this->doms[$name];
+    }
+
+    /**
+     * Number of elements and attributes, a little too high.
+     *
+     * @param string $xml The text.
+     * @return int
+     */
+    private static function count_nodes(string $xml): int {
+        return substr_count($xml, '<') + substr_count($xml, '="') + substr_count($xml, "='");
     }
 
     /**
@@ -198,6 +233,15 @@ class package {
         $harmless = '/\G<!DOCTYPE\s+[\w:.-]+(\s+(PUBLIC|SYSTEM)(\s+("[^"\[<>]*"|\'[^\'\[<>]*\')){1,2})?\s*>/i';
         if (stripos($plain, '<!ENTITY') !== false || ($at !== false && !preg_match($harmless, $plain, $match, 0, $at))) {
             throw new unreadable_exception('damaged', 'document type in ' . $name);
+        }
+        // Letters can also be written so that the search above finds nothing, for example in UTF-7 or in the code of mainframes.
+        $isknown = !preg_match('/^\W*<\?xml[^>]*?encoding\s*=\s*["\']([^"\']*)/i', substr($plain, 0, 300), $match)
+            || preg_match(self::ENCODINGS, $match[1]);
+        if (!$isknown || !preg_match('/^(\xEF\xBB\xBF|\xFE\xFF|\xFF\xFE)?\s*</', $plain)) {
+            throw new unreadable_exception('damaged', 'encoding of ' . $name);
+        }
+        if (self::count_nodes($xml) > self::MAXNODES) {
+            throw new unreadable_exception('toolarge', $name);
         }
         $dom = new \DOMDocument();
         $dom->preserveWhiteSpace = true;

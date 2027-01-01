@@ -176,13 +176,14 @@ class requests {
         } finally {
             $lock->release();
         }
-        request_created::create([
-            'objectid' => $request->id,
-            'context' => \context::instance_by_id($request->contextid),
-            'courseid' => $course->id,
-            // Without this mark, the log would show the name to teachers.
-            'anonymous' => $named ? 0 : 1,
-        ])->trigger();
+        // A request without a name leaves no trace in the log: managers can read names and addresses there.
+        if ($named) {
+            request_created::create([
+                'objectid' => $request->id,
+                'context' => \context::instance_by_id($request->contextid),
+                'courseid' => $course->id,
+            ])->trigger();
+        }
         if ($isfirst) {
             // Thirty learners who ask for the same file are one message.
             tell::queue([(int) $request->id]);
@@ -350,11 +351,12 @@ class requests {
     }
 
     /**
-     * Deletes requests that were closed a year ago.
+     * Deletes requests that were closed a year ago, and those nobody has answered for two years.
      */
     public static function clean(): void {
         global $DB;
-        $select = 'state <> :open AND timeclosed < :before';
-        $DB->delete_records_select('local_docmender_request', $select, ['open' => self::OPEN, 'before' => time() - YEARSECS]);
+        $select = '(state <> :open AND timeclosed < :before) OR timecreated < :created';
+        $params = ['open' => self::OPEN, 'before' => time() - YEARSECS, 'created' => time() - 2 * YEARSECS];
+        $DB->delete_records_select('local_docmender_request', $select, $params);
     }
 }

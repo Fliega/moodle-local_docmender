@@ -39,6 +39,9 @@ class pdf_reader {
     /** @var string The whole file. */
     public readonly string $data;
 
+    /** @var bool[] Objects whose length is being looked up, by offset. */
+    private array $open = [];
+
     /** @var array Place of each object: [offset] or [number of the stream, index]. */
     private array $places = [];
 
@@ -266,6 +269,7 @@ class pdf_reader {
      * @throws unreadable_exception
      */
     private function object_at(int $at, ?int $expected = null): string {
+        patience::check();
         if ($at >= strlen($this->data) || !preg_match('/\G\s*(\d+)\s+\d+\s+obj\s*/', $this->data, $match, 0, $at)) {
             throw new unreadable_exception('damaged', 'object offset');
         }
@@ -276,7 +280,15 @@ class pdf_reader {
         $to = $this->end($this->data, $from);
         if (preg_match('/\G\s*stream\r?\n/', $this->data, $match, 0, $to)) {
             // The stream stays attached to its dictionary until somebody asks for it.
-            $length = $this->resolve($this->entries(substr($this->data, $from, $to - $from))['Length'] ?? '0');
+            if (isset($this->open[$at])) {
+                throw new unreadable_exception('damaged', 'length that depends on itself');
+            }
+            $this->open[$at] = true;
+            try {
+                $length = $this->resolve($this->entries(substr($this->data, $from, $to - $from))['Length'] ?? '0');
+            } finally {
+                unset($this->open[$at]);
+            }
             $to += strlen($match[0]) + (int) $length;
         }
         return substr($this->data, $from, $to - $from);

@@ -21,6 +21,7 @@ use local_docmender\local\refused_exception;
 use local_docmender\local\replacer;
 use local_docmender\local\requests;
 use local_docmender\local\upload_note;
+use local_docmender\privacy\provider;
 use local_docmender\task\tell;
 
 defined('MOODLE_INTERNAL') || die();
@@ -109,8 +110,7 @@ final class requests_test extends \advanced_testcase {
         $this->ask($this->ann);
         $events = array_filter($sink->get_events(), static fn($event): bool => $event instanceof event\request_created);
         $sink->close();
-        $this->assertCount(1, $events);
-        $this->assertEquals(1, reset($events)->anonymous);
+        $this->assertSame([], $events);
         $this->ask($this->bob, true);
 
         $messages = $this->messages();
@@ -276,12 +276,12 @@ final class requests_test extends \advanced_testcase {
         $this->ask($this->bob);
         $context = \context_course::instance($this->course->id);
         $list = new \core_privacy\local\request\approved_contextlist($this->ann, 'local_docmender', [$context->id]);
-        privacy\provider::export_user_data($list);
+        provider::export_user_data($list);
         $writer = \core_privacy\local\request\writer::with_context($context);
         $name = get_string('privacy:metadata:local_docmender_request', 'local_docmender');
         $path = [get_string('pluginname', 'local_docmender'), $name];
         $this->assertSame('Diagram with p<0.05', $writer->get_data($path)->rows[0]->message);
-        privacy\provider::delete_data_for_user($list);
+        provider::delete_data_for_user($list);
         $this->assertEquals([$this->bob->id], $DB->get_fieldset_select('local_docmender_request', 'userid', '1 = 1'));
 
         $this->setAdminUser();
@@ -309,5 +309,65 @@ final class requests_test extends \advanced_testcase {
         $this->assertStringContainsString('>Rules.docx</a>', upload_note::text($context));
         $this->assertNotNull(checker::get($this->file->get_contenthash()));
         $this->assertSame('', upload_note::text($context));
+    }
+
+    /**
+     * Only a request with a name is in the log, where managers can read who did something.
+     */
+    public function test_log(): void {
+        $sink = $this->redirectEvents();
+        $this->ask($this->ann);
+        $this->ask($this->bob, true);
+        $events = array_filter($sink->get_events(), static fn($event): bool => $event instanceof event\request_created);
+        $sink->close();
+        $this->assertCount(1, $events);
+        $this->assertEquals($this->bob->id, reset($events)->userid);
+    }
+
+    /**
+     * Who leaves the course takes the request along, and old ones go after two years.
+     */
+    public function test_leaving(): void {
+        global $DB;
+        $this->ask($this->ann);
+        $this->ask($this->bob);
+        $instances = enrol_get_instances($this->course->id, true);
+        enrol_get_plugin('manual')->unenrol_user(reset($instances), $this->ann->id);
+        $this->assertSame([(string) $this->bob->id], array_map('strval', $DB->get_fieldset_select(
+            'local_docmender_request',
+            'userid',
+            'id > 0'
+        )));
+        requests::clean();
+        $this->assertSame(1, $DB->count_records('local_docmender_request'));
+        $DB->set_field('local_docmender_request', 'timecreated', time() - 3 * YEARSECS);
+        requests::clean();
+        $this->assertSame(0, $DB->count_records('local_docmender_request'));
+    }
+
+    /**
+     * A teacher who only answered is found, gets the answer, and can be forgotten.
+     */
+    public function test_privacy_of_teacher(): void {
+        global $DB;
+        $this->ask($this->ann);
+        $this->setUser($this->teacher);
+        requests::answer((int) $this->course->id, $this->file->get_pathnamehash(), 'On Monday');
+        $context = \context_course::instance($this->course->id);
+        $this->assertEquals([$context->id], provider::get_contexts_for_userid($this->teacher->id)->get_contextids());
+        $users = new \core_privacy\local\request\userlist($context, 'local_docmender');
+        provider::get_users_in_context($users);
+        $this->assertEqualsCanonicalizing([$this->teacher->id, $this->ann->id], $users->get_userids());
+        $list = new \core_privacy\local\request\approved_contextlist($this->teacher, 'local_docmender', [$context->id]);
+        provider::export_user_data($list);
+        $name = get_string('privacy:metadata:local_docmender_request:userclosed', 'local_docmender');
+        $data = \core_privacy\local\request\writer::with_context($context)->get_data(
+            [get_string('pluginname', 'local_docmender'), $name]
+        );
+        $this->assertSame('On Monday', $data->rows[0]->answer);
+        $this->assertStringNotContainsString('p<0.05', json_encode($data));
+        provider::delete_data_for_user($list);
+        $this->assertSame(0, $DB->count_records('local_docmender_request', ['userclosed' => $this->teacher->id]));
+        $this->assertSame(1, $DB->count_records('local_docmender_request', ['userid' => $this->ann->id]));
     }
 }
