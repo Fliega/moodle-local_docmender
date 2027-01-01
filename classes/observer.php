@@ -57,6 +57,20 @@ class observer {
     }
 
     /**
+     * Deletes the requests of somebody who has left a course.
+     *
+     * @param \core\event\user_enrolment_deleted $event The event.
+     */
+    public static function person_left(\core\event\user_enrolment_deleted $event): void {
+        global $DB;
+        // A person can be enrolled in two ways and lose only one of them.
+        if (!empty($event->other['userenrolment']['lastenrol'])) {
+            $conditions = ['courseid' => $event->courseid, 'userid' => $event->relateduserid];
+            $DB->delete_records('local_docmender_request', $conditions);
+        }
+    }
+
+    /**
      * Shows a note when somebody has just uploaded a file with barriers.
      *
      * @param \core\event\base $event The event of an activity.

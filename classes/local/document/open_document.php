@@ -47,6 +47,10 @@ class open_document extends zip_document implements readable {
     /** @var string Frames with a picture or an embedded object such as a chart. */
     private const DRAWINGS = '/descendant::draw:frame[draw:image or draw:object][not(ancestor::presentation:notes)]';
 
+    /** @var string The same pictures, together with the slides they are on. */
+    private const SLIDES_AND_DRAWINGS = '/descendant::*[self::draw:page or self::draw:frame[draw:image or draw:object]]'
+        . '[not(ancestor::presentation:notes)]';
+
     /** @var string[][] Attributes with the language and the country, by kind of writing. */
     private const SLOTS = [
         'latin' => ['fo:language', 'fo:country'],
@@ -57,6 +61,9 @@ class open_document extends zip_document implements readable {
     /** @var string Tables in texts with more than one row and column. */
     private const TABLES = '/office:document-content/office:body/office:text/descendant::table:table'
         . '[count(.//table:table-row) > 1][count(.//table:table-row[1]/table:table-cell) > 1][not(.//table:table)]';
+
+    /** @var bool[]|null Names of the styles that mark decoration. */
+    private ?array $decorative = null;
 
     #[\Override]
     public function inspect(): report {
@@ -80,10 +87,16 @@ class open_document extends zip_document implements readable {
         if ($report->format !== 'sheet') {
             self::check_language($report, $this->noted_language(language::detect($text)), $text);
         }
-        foreach ($xpath->query(self::DRAWINGS) as $index => $frame) {
-            $this->check_frame($report, $xpath, $frame, $index);
+        $pictures = 0;
+        $slides = 0;
+        foreach ($xpath->query(self::SLIDES_AND_DRAWINGS) as $node) {
+            if ($node->localName === 'page') {
+                $slides++;
+            } else {
+                $this->check_frame($report, $xpath, $node, $pictures++, $slides);
+            }
         }
-        $report->set_fact('pictures', $xpath->query(self::DRAWINGS)->length);
+        $report->set_fact('pictures', $pictures);
         return $report;
     }
 
@@ -330,12 +343,14 @@ class open_document extends zip_document implements readable {
      * @return bool
      */
     private function is_decoration(\DOMXPath $xpath, \DOMElement $frame): bool {
-        $name = $frame->getAttributeNS(self::NS['draw'], 'style-name');
-        $style = $name === '' || str_contains($name, '"') ? null : self::first(
-            $xpath,
-            '/descendant::office:automatic-styles/style:style[@style:name="' . $name . '"]/style:graphic-properties'
-        );
-        return $style && $style->getAttributeNS(self::NS['loext'], 'decorative') === 'true';
+        if ($this->decorative === null) {
+            $this->decorative = [];
+            $styles = '/descendant::office:automatic-styles/style:style[style:graphic-properties/@loext:decorative="true"]';
+            foreach ($xpath->query($styles) as $style) {
+                $this->decorative[$style->getAttributeNS(self::NS['style'], 'name')] = true;
+            }
+        }
+        return isset($this->decorative[$frame->getAttributeNS(self::NS['draw'], 'style-name')]);
     }
 
     /**
@@ -345,8 +360,9 @@ class open_document extends zip_document implements readable {
      * @param \DOMXPath $xpath XPath of the content.
      * @param \DOMElement $frame The frame.
      * @param int $index Number of the frame.
+     * @param int $position Number of the slide, 0 in a text.
      */
-    private function check_frame(report $report, \DOMXPath $xpath, \DOMElement $frame, int $index): void {
+    private function check_frame(report $report, \DOMXPath $xpath, \DOMElement $frame, int $index, int $position): void {
         if ($this->is_decoration($xpath, $frame)) {
             return;
         }
@@ -354,11 +370,6 @@ class open_document extends zip_document implements readable {
         $description = self::first($xpath, 'svg:desc', $frame)?->textContent ?? '';
         $image = self::first($xpath, 'draw:image[@xlink:href]', $frame)?->getAttributeNS(self::NS['xlink'], 'href') ?? '';
         $image = preg_replace('~^\./~', '', $image);
-        $position = 0;
-        $slide = self::first($xpath, 'ancestor::draw:page', $frame);
-        if ($slide) {
-            $position = (int) $xpath->evaluate('count(preceding-sibling::draw:page)', $slide) + 1;
-        }
         self::check_alt(
             $report,
             trim($alt . ' ' . $description),

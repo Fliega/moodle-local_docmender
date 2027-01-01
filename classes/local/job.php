@@ -353,13 +353,17 @@ class job {
             raise_memory_limit(MEMORY_EXTRA);
             $end = time() + $seconds;
             $conditions = ['jobid' => $this->row->id, 'state' => $from];
-            foreach ($DB->get_records('local_docmender_item', $conditions, 'id') as $item) {
-                if (time() >= $end) {
-                    return false;
+            $items = $DB->get_records('local_docmender_item', $conditions, 'id');
+            $isready = place::together(function () use ($items, $end, $action): bool {
+                foreach ($items as $item) {
+                    if (time() >= $end) {
+                        return false;
+                    }
+                    $this->handle($item, fn() => $action($item));
                 }
-                $this->handle($item, fn() => $action($item));
-            }
-            return $this->move($state, $next);
+                return true;
+            });
+            return $isready && $this->move($state, $next);
         } finally {
             $lock->release();
         }

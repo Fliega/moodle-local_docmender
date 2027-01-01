@@ -71,6 +71,7 @@ class report {
      * @param finding $finding The finding.
      */
     public function add(finding $finding): void {
+        patience::check();
         $this->counts[$finding->code] = ($this->counts[$finding->code] ?? 0) + 1;
         $this->severities[$finding->severity] = ($this->severities[$finding->severity] ?? 0) + 1;
         $this->mendable += $finding->repair === '' ? 0 : 1;

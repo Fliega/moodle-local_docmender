@@ -16,6 +16,8 @@
 
 namespace local_docmender\local;
 
+use local_docmender\local\document\repair;
+
 /**
  * Descriptions of pictures in one course. A picture is known by its content, so the campus map is described once and
  * not again in each file that shows it.
@@ -25,6 +27,9 @@ namespace local_docmender\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class memory {
+    /** @var int Letters of a description. */
+    public const MAXLENGTH = repair::MAXLENGTH;
+
     /** @var array Descriptions by hash of the picture, false when there is none. */
     private array $known = [];
 
@@ -56,6 +61,16 @@ class memory {
             $this->known[$hash] = $row ? (string) $row->description : false;
         }
         return $this->known[$hash] === false ? null : $this->known[$hash];
+    }
+
+    /**
+     * Brings a text from outside into the form that is stored: one line, limited, and allowed in XML.
+     *
+     * @param string $text The text.
+     * @return string
+     */
+    public static function clean(string $text): string {
+        return (new repair(repair::PICTURE, '', $text))->value;
     }
 
     /**

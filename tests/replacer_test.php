@@ -215,6 +215,25 @@ final class replacer_test extends \advanced_testcase {
     }
 
     /**
+     * A teacher whose enrolment is suspended keeps the role, but changes nothing any more.
+     */
+    public function test_suspended(): void {
+        $second = $this->getDataGenerator()->create_course();
+        $this->getDataGenerator()->enrol_user($this->teacher->id, $second->id, 'editingteacher');
+        $file = $this->add($this->course);
+        $copy = $this->add($second);
+        $this->assertCount(1, place::of($file)->copies());
+        $this->assertTrue(place::of($copy)->may_edit());
+        $instances = enrol_get_instances($second->id, true);
+        enrol_get_plugin('manual')->update_user_enrol(reset($instances), $this->teacher->id, ENROL_USER_SUSPENDED);
+        get_fast_modinfo(0, 0, true);
+        $this->assertFalse(place::of($copy)->may_edit());
+        $this->assertSame([], place::of($file)->copies());
+        $this->setAdminUser();
+        $this->assertTrue(place::of($copy)->may_edit());
+    }
+
+    /**
      * The same file in other places is offered only where the person may change it.
      */
     public function test_copies(): void {

@@ -183,6 +183,7 @@ abstract class zip_document implements document {
      * @return \DOMElement|null
      */
     protected static function first(\DOMXPath $xpath, string $query, ?\DOMNode $context = null): ?\DOMElement {
+        patience::check();
         $node = $xpath->query($query, $context)->item(0);
         return $node instanceof \DOMElement ? $node : null;
     }

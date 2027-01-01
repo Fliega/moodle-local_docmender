@@ -33,6 +33,7 @@ class sheet_document extends ooxml_document {
         $report = new report('sheet', true, $this->is_signed());
         $main = $this->main();
         $pictures = 0;
+        $seen = [];
         $sheets = $this->query($main)->query('/s:workbook/s:sheets/s:sheet');
         foreach ($sheets as $index => $sheet) {
             $name = $sheet->getAttribute('name');
@@ -41,7 +42,9 @@ class sheet_document extends ooxml_document {
             }
             $part = $this->relations($main)[$sheet->getAttributeNS(self::NS['r'], 'id')]['target'] ?? '';
             $drawing = $part === '' ? '' : $this->related($part, '/drawing');
-            if ($drawing !== '') {
+            // Each drawing belongs to one sheet. A file can claim something else, a thousand times.
+            if ($drawing !== '' && !isset($seen[$drawing])) {
+                $seen[$drawing] = true;
                 $pictures += $this->check_pictures($report, $drawing, $index + 1);
             }
         }

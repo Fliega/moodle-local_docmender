@@ -150,10 +150,11 @@ class slides_document extends ooxml_document implements readable {
         foreach ($this->query($main)->query('/p:presentation/p:sldIdLst/p:sldId') as $node) {
             $target = $this->relations($main)[$node->getAttributeNS(self::NS['r'], 'id')]['target'] ?? '';
             if ($target !== '' && $this->package->has($target)) {
-                $slides[] = $target;
+                // Each slide is shown once. Without this, a file could name the same one a thousand times.
+                $slides[$target] = $target;
             }
         }
-        return $slides;
+        return array_values($slides);
     }
 
     /**

@@ -187,8 +187,10 @@ class inventory {
      */
     private function learners(): array {
         global $DB;
+        $groups = $this->groups();
         $cache = \cache::make('local_docmender', 'use');
-        $known = $cache->get($this->course->id);
+        $key = $this->course->id . ($groups === null ? '' : '_g' . implode('_', $groups));
+        $known = $cache->get($key);
         if ($known !== false) {
             return $known;
         }
@@ -206,11 +208,18 @@ class inventory {
                 'u.id'
             ));
             [$notin, $notparams] = $DB->get_in_or_equal($teachers ?: [0], SQL_PARAMS_NAMED, 'dcmteacher', false);
+            $ingroup = '';
+            if ($groups !== null) {
+                // Somebody without a group sees nobody, not everybody.
+                [$in, $groupparams] = $DB->get_in_or_equal($groups ?: [0], SQL_PARAMS_NAMED, 'dcmgroup');
+                $ingroup = "AND EXISTS (SELECT 1 FROM {groups_members} gm WHERE gm.userid = l.userid AND gm.groupid $in)";
+                $params += $groupparams;
+            }
             $sql = "SELECT l.contextinstanceid, COUNT(DISTINCT l.userid) AS learners
                       FROM {logstore_standard_log} l
                       JOIN ($enrolled) e ON e.id = l.userid
                      WHERE l.courseid = :dcmcourse AND l.timecreated > :dcmsince AND l.contextlevel = :dcmlevel
-                           AND l.crud = 'r' AND l.anonymous = 0 AND l.userid $notin
+                           AND l.crud = 'r' AND l.anonymous = 0 AND l.userid $notin $ingroup
                   GROUP BY l.contextinstanceid";
             $params += $notparams + [
                 'dcmcourse' => $this->course->id,
@@ -219,7 +228,30 @@ class inventory {
             ];
             $numbers = array_map('intval', $DB->get_records_sql_menu($sql, $params));
         }
-        $cache->set($this->course->id, $numbers);
+        $cache->set($key, $numbers);
         return $numbers;
+    }
+
+    /**
+     * Groups of the current person, when only their learners may be counted.
+     *
+     * @return int[]|null Nothing when everybody counts.
+     */
+    private function groups(): ?array {
+        global $USER;
+        $isopen = has_capability('moodle/site:accessallgroups', \context_course::instance($this->course->id));
+        if ($isopen || (CLI_SCRIPT && !PHPUNIT_TEST)) {
+            return null;
+        }
+        $modes = [(int) groups_get_course_groupmode($this->course)];
+        foreach (get_fast_modinfo($this->course)->cms as $cm) {
+            $modes[] = (int) $cm->effectivegroupmode;
+        }
+        if (!in_array(SEPARATEGROUPS, $modes, true)) {
+            return null;
+        }
+        $groups = array_map(intval(...), array_keys(groups_get_all_groups($this->course->id, $USER->id)));
+        sort($groups);
+        return $groups;
     }
 }

@@ -34,6 +34,9 @@ All notable changes to this plugin are listed here. The format follows [Keep a C
 - For a PDF without tags: the Word, PowerPoint or OpenDocument files it was probably made from, in all courses in which the teacher
   may change files, with the steps for a new export.
 - A note when a newer file with nearly the same name is in the course.
+- Descriptions of pictures are part of the backup of a course and of its copies.
+- Files that are built to keep a server busy are refused after a minute at most, and before they fill the memory.
+- Requests without a name are not written to the log. Requests go when somebody leaves the course, and after two years.
 - Documents in about 50 languages are recognised, among them Arabic, Persian, Hebrew, Chinese, Japanese, Korean, Hindi, Thai, Greek,
   Russian and most languages of Europe. The language is noted where office programs look for it in each kind of writing, and
   simplified and traditional Chinese are told apart.

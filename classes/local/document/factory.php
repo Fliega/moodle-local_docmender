@@ -70,6 +70,7 @@ class factory {
      * @throws unreadable_exception
      */
     public static function open(string $path, bool $archives = true): document {
+        patience::start();
         $start = (string) file_get_contents($path, false, null, 0, 4096);
         if (str_contains(substr($start, 0, 1024), '%PDF-')) {
             return new pdf_document($path);

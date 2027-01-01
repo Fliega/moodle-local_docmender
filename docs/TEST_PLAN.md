@@ -166,6 +166,17 @@ The figures come from two tasks. Run "Check files for barriers" and then "Count 
 - [ ] TP-167 Upload "Lab rules (1).docx" with other content after "Lab rules.docx": the older file shows the note, the newer does not.
 - [ ] TP-168 Change the number of the file in the address of the listening page to one of another course: "no longer there".
 
+### Backup, restore, deletion
+
+- [ ] TP-170 Describe two pictures, one of them as decoration. Back up the course and restore it as a new one: "Describe pictures" does not
+  ask for them again.
+- [ ] TP-171 Restore the same backup on another site without user data: the descriptions are there, without a name.
+- [ ] TP-172 Replace a file, then duplicate the activity: the copy has the mended file. Bringing the original back changes only the first one.
+- [ ] TP-173 Delete an activity with a replaced file, and restore it from the recycle bin: no error on the history page.
+- [ ] TP-174 Export and delete the data of a teacher and of a learner who asked for a file: request and name are gone, the mended
+  files stay.
+- [ ] TP-175 Uninstall the plugin: no tables, files, settings or tasks are left, and the mended files still open.
+
 ### Refusals
 
 - [ ] TP-40 A file with a password, an old `doc` file, a renamed picture and a damaged file: each gets a reason and the next step.
@@ -175,6 +186,14 @@ The figures come from two tasks. Run "Check files for barriers" and then "Count 
 - [ ] TP-46 Put the number of a file from another course into the address. The same message appears.
 - [ ] TP-44 Open the address of the page as a student: access is refused.
 - [ ] TP-45 Open the check in two tabs and mend in both. Two copies, no error.
+
+### Access and strange files
+
+- [ ] TP-180 Suspend the enrolment of a teacher in course B. In course A, the teacher mends a file that is also in B: the copy in B is
+  neither named nor replaced. A plan for many files that was made before refuses the files of B.
+- [ ] TP-181 Ask for a file without a name, then read the live log as a manager: nothing tells who asked.
+- [ ] TP-182 Unenrol a learner with an open request: the request is gone.
+- [ ] TP-183 `vendor/bin/phpunit --filter hostile_test`: files built to keep the server busy are refused within seconds.
 
 ### Surroundings
 

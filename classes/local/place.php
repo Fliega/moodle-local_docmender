@@ -24,6 +24,9 @@ namespace local_docmender\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class place {
+    /** @var bool[]|null Courses that are refreshed at the end, by id. Nothing when each change counts at once. */
+    private static ?array $waiting = null;
+
     /**
      * Constructor.
      *
@@ -79,13 +82,15 @@ class place {
      * @return bool
      */
     public function may_edit(): bool {
-        if (!has_capability('local/docmender:mend', \context_course::instance($this->course->id))) {
+        // Somebody whose enrolment is suspended keeps the role, but has no business in the course.
+        $isactive = can_access_course($this->course, null, '', true);
+        if (!$isactive || !has_capability('local/docmender:mend', \context_course::instance($this->course->id))) {
             return false;
         }
         if ($this->cm) {
             return $this->cm->uservisible && has_capability('moodle/course:manageactivities', $this->context);
         }
-        return can_access_course($this->course) && has_capability('moodle/course:update', $this->context);
+        return has_capability('moodle/course:update', $this->context);
     }
 
     /**
@@ -133,6 +138,31 @@ class place {
             }
             \course_modinfo::purge_course_module_cache((int) $this->course->id, (int) $this->cm->id);
         }
-        rebuild_course_cache((int) $this->course->id, true);
+        if (self::$waiting === null) {
+            rebuild_course_cache((int) $this->course->id, true);
+        } else {
+            self::$waiting[(int) $this->course->id] = true;
+        }
+    }
+
+    /**
+     * Does something with many files and tells Moodle about all of them at the end.
+     *
+     * Moodle reads the whole course again after each change. For a thousand files in one course that would be a million activities.
+     *
+     * @param callable $action What to do.
+     * @return mixed The result of the action.
+     */
+    public static function together(callable $action): mixed {
+        self::$waiting = [];
+        try {
+            return $action();
+        } finally {
+            $courses = array_keys(self::$waiting);
+            self::$waiting = null;
+            foreach ($courses as $courseid) {
+                rebuild_course_cache($courseid, true);
+            }
+        }
     }
 }

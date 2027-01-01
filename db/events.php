@@ -34,6 +34,10 @@ $observers = [
         'callback' => \local_docmender\observer::class . '::course_reset',
     ],
     [
+        'eventname' => \core\event\user_enrolment_deleted::class,
+        'callback' => \local_docmender\observer::class . '::person_left',
+    ],
+    [
         'eventname' => \core\event\course_module_created::class,
         'callback' => \local_docmender\observer::class . '::files_saved',
     ],
